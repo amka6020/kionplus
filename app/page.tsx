@@ -6,12 +6,42 @@ export default function Home() {
 const [search, setSearch] = useState("");
 
 const movies = [
-{ title: "Interstellar", year: 2014, genre: "Sci-Fi", emoji: "🚀" },
-{ title: "Avatar", year: 2009, genre: "Fantasy", emoji: "🌌" },
-{ title: "Titanic", year: 1997, genre: "Romance", emoji: "🚢" },
-{ title: "Inception", year: 2010, genre: "Thriller", emoji: "🌀" },
-{ title: "The Batman", year: 2022, genre: "Action", emoji: "🦇" },
-{ title: "Frozen", year: 2013, genre: "Animation", emoji: "❄️" },
+  {
+    title: "Interstellar",
+    year: 2014,
+    genre: "Sci-Fi",
+    poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+  },
+  {
+    title: "Avatar",
+    year: 2009,
+    genre: "Fantasy",
+    poster: "https://image.tmdb.org/t/p/w500/kyeqWdyUXW608qlYkRqosgbbJyK.jpg",
+  },
+  {
+    title: "Titanic",
+    year: 1997,
+    genre: "Romance",
+    poster: "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
+  },
+  {
+    title: "Inception",
+    year: 2010,
+    genre: "Thriller",
+    poster: "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+  },
+  {
+    title: "The Batman",
+    year: 2022,
+    genre: "Action",
+    poster: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",
+  },
+  {
+    title: "Frozen",
+    year: 2013,
+    genre: "Animation",
+    poster: "https://image.tmdb.org/t/p/w500/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg",
+  },
 ];
 
 const filtered = movies.filter((movie) =>
@@ -79,7 +109,16 @@ gap: "20px"
         borderRadius: "15px",
         textAlign: "center"
       }}>
-        <div style={{ fontSize: "65px" }}>{movie.emoji}</div>
+        <img
+  src={movie.poster}
+  alt={movie.title}
+  style={{
+    width: "100%",
+    height: "280px",
+    objectFit: "cover",
+    borderRadius: "10px"
+  }}
+/>
         <h3>{movie.title}</h3>
         <p style={{ color: "#aaa" }}>
           {movie.year} · {movie.genre}
