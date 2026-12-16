@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+  --background: #080b14;
+
+  --foreground: #ededed;
+
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+
+  box-sizing: border-box;
+
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+
+  scroll-behavior: smooth;
+
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+
+  margin: 0;
+
+  background: #080b14;
+
+  color: #ededed;
+
   font-family: Arial, Helvetica, sans-serif;
+
+}
+
+/* KINOplus premium logo */
+
+.kino-logo {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 12px 5px 15px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 33px;
+  font-weight: 900;
+  letter-spacing: -1.8px;
+  line-height: 1.5;
+  min-height: 65px;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.kino-logo-main,
+.kino-logo-plus {
+  padding-right: 10px;
+  filter: drop-shadow(0 2px 8px rgba(255, 190, 45, 0.3));
+}
+.kino-logo-main {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e6e8ee 45%,
+    #aab0bd 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 5px rgba(220, 225, 240, 0.3));
+}
+
+.kino-logo-plus {
+
+  background: linear-gradient(
+
+    180deg,
+
+    #fff1a6 0%,
+
+    #e9b83d 48%,
+
+    #a66a08 100%
+
+  );
+
+  -webkit-background-clip: text;
+
+  background-clip: text;
+
+  color: transparent;
+
+  font-style: italic;
+
+  font-weight: 900;
+
+  text-shadow: 0 2px 12px rgba(255, 190, 45, 0.25);
+
+}
+
+/* Glass header */
+
+.kino-header {
+  min-height: 0;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  background: rgba(28, 27, 32, 0.86) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(218, 166, 52, 0.85) !important;
+  box-shadow: 0 5px 24px rgba(0, 0, 0, 0.35);
+}
+.kino-logo {
+  gap: 0 !important;
+  column-gap: 0 !important;
+}
+
+.kino-logo-plus {
+  margin-left: -7px !important;
+}/* KINOplus cinematic moving background */
+
+.hero-background {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #050505 !important;
+}
+
+.hero-background::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 25% 35%,
+      rgba(130, 20, 20, 0.35),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 75% 45%,
+      rgba(190, 135, 35, 0.22),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 50% 85%,
+      rgba(100, 20, 35, 0.22),
+      transparent 40%
+    );
+
+  filter: blur(55px);
+  animation: kinoGlow 16s ease-in-out infinite alternate;
+}
+
+.hero-background > div {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes kinoGlow {
+  0% {
+    transform: translate(-5%, -3%) scale(1);
+  }
+
+  50% {
+    transform: translate(4%, 3%) scale(1.08);
+  }
+
+  100% {
+    transform: translate(-2%, 6%) scale(1.03);
+  }
 }
