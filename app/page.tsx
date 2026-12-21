@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 type Movie = {
   title: string;
@@ -8,181 +8,167 @@ type Movie = {
   genre: string;
   poster: string;
   videoId?: string;
+  language?: string;
+  description?: string;
 };
+
+const movies: Movie[] = [
+  {
+    title: "Interstellar",
+    year: 2014,
+    genre: "Sci-Fi",
+    poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+    description: "Хүн төрөлхтний ирээдүйн төлөө сансар огторгуйн хязгаарыг давсан гайхалтай аялал.",
+  },
+  {
+    title: "Avatar",
+    year: 2009,
+    genre: "Fantasy",
+    poster: "https://image.tmdb.org/t/p/w500/kyeqWdyUXW608qlYkRqosgbbJyK.jpg",
+    description: "Алс холын ертөнцөд өрнөх адал явдал, байгаль болон итгэлийн тухай түүх.",
+  },
+  {
+    title: "Titanic",
+    year: 1997,
+    genre: "Romance",
+    poster: "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
+    videoId: "e954b389-4ef0-447d-9024-f30e007585a7",
+    description: "Түүхэн аяллын хөлөг дээр учирсан хоёр залуугийн мартагдашгүй хайр.",
+  },
+  {
+    title: "Inception",
+    year: 2010,
+    genre: "Thriller",
+    poster: "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+    description: "Зүүдний ертөнцөд нэвтэрч, бодит байдал ба төсөөллийн заагийг сорих нь.",
+  },
+  {
+    title: "The Batman",
+    year: 2022,
+    genre: "Action",
+    poster: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",
+    description: "Готэм хотын харанхуйд үнэнийг эрэлхийлэх масктай баатрын түүх.",
+  },
+  {
+    title: "Frozen",
+    year: 2013,
+    genre: "Animation",
+    poster: "https://image.tmdb.org/t/p/w500/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg",
+    description: "Эгч дүүсийн хайр, зориг болон ид шидийн тухай дулаахан адал явдал.",
+  },
+];
+
+const categories = ["Бүгд", "Action", "Sci-Fi", "Fantasy", "Thriller", "Romance", "Animation"];
 
 export default function Home() {
   const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [featuredMovie, setFeaturedMovie] = useState<Movie>(movies[0]);
 
-  const movies: Movie[] = [
-    {
-      title: "Interstellar",
-      year: 2014,
-      genre: "Sci-Fi",
-      poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-    },
-    {
-      title: "Avatar",
-      year: 2009,
-      genre: "Fantasy",
-      poster: "https://image.tmdb.org/t/p/w500/kyeqWdyUXW608qlYkRqosgbbJyK.jpg",
-    },
-    {
-      title: "Titanic",
-      year: 1997,
-      genre: "Romance",
-      poster: "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
-      videoId: "e954b389-4ef0-447d-9024-f30e007585a7",
-    },
-    {
-      title: "Inception",
-      year: 2010,
-      genre: "Thriller",
-      poster: "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
-    },
-    {
-      title: "The Batman",
-      year: 2022,
-      genre: "Action",
-      poster: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",
-    },
-    {
-      title: "Frozen",
-      year: 2013,
-      genre: "Animation",
-      poster: "https://image.tmdb.org/t/p/w500/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg",
-    },
-  ];
-
-  const [featuredMovie, setFeaturedMovie] = useState(movies[0]);
-
-  const filtered = movies.filter((movie) =>
-    movie.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return movies.filter((movie) => {
+      const matchesSearch =
+        movie.title.toLowerCase().includes(term) ||
+        movie.genre.toLowerCase().includes(term) ||
+        String(movie.year).includes(term);
+      const matchesCategory = activeCategory === "Бүгд" || movie.genre === activeCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [search, activeCategory]);
 
   return (
     <main className="site">
       <header className="header">
-        <a href="/" className="logo">
+        <a href="#home" className="logo" aria-label="KINOplus нүүр хуудас">
           KINO<span>plus</span>
         </a>
-
-        <nav>
-          <a href="#home">Нүүр</a>
+        <nav className="nav">
+          <a className="nav-active" href="#home">Нүүр</a>
           <a href="#movies">Кинонууд</a>
           <a href="/series">Цувралууд</a>
           <a href="#about">Бидний тухай</a>
         </nav>
-
-        <input
-          className="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="⌕ Кино хайх..."
-        />
+        <label className="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input
+            className="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Кино хайх..."
+            aria-label="Кино хайх"
+          />
+        </label>
       </header>
 
-     <section id="home" className="hero">
-
-  <div className="hero-content">
-
-    <div className="eyebrow">
-
-      KINOplus ORIGINAL COLLECTION
-
-    </div>
-
-    <h1>{featuredMovie.title}</h1>
-
-    <p className="movie-info">
-
-      {featuredMovie.year} <span>•</span> {featuredMovie.genre}
-
-    </p>
-
-    <p className="hero-description">
-
-      Таны үзэх дуртай шилдэг кинонуудыг KINOplus-аас.
-
-      Шинэ ертөнц, гайхалтай түүхүүд таныг хүлээж байна.
-
-    </p>
-
-    <button
-
-      className="watch-button"
-
-      onClick={() => setSelectedMovie(featuredMovie)}
-
-    >
-
-      ▶️ Үзэх
-
-    </button>
-
-  </div>
-
-  <div className="hero-art">
-
-    <img
-
-      src={featuredMovie.poster}
-
-      alt={featuredMovie.title}
-
-    />
-
-  </div>
-
-</section>
+      <section id="home" className="hero" style={{ "--hero-image": `url(${featuredMovie.poster})` } as React.CSSProperties}>
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <div className="eyebrow"><span className="eyebrow-line" /> KINOPLUS ORIGINAL COLLECTION</div>
+          <p className="hero-kicker">ОНЦЛОХ КИНО</p>
+          <h1>{featuredMovie.title}</h1>
+          <div className="movie-meta">
+            <span>{featuredMovie.year}</span><i />
+            <span>{featuredMovie.genre}</span><i />
+            <span className="quality">HD</span>
+          </div>
+          <p className="hero-description">
+            {featuredMovie.description || "Таны үзэх дуртай шилдэг кинонуудыг KINOplus-аас. Шинэ ертөнц, гайхалтай түүхүүд таныг хүлээж байна."}
+          </p>
+          <div className="hero-actions">
+            <button className="primary-button" onClick={() => setSelectedMovie(featuredMovie)}>▶ Үзэх</button>
+            <a className="secondary-button" href="#movies">Кино үзэх <span>↓</span></a>
+          </div>
+        </div>
+        <div className="hero-poster-frame">
+          <img src={featuredMovie.poster} alt={`${featuredMovie.title} постер`} />
+          <div className="poster-glow" />
+        </div>
+        <div className="hero-bottom"><span>ТАНЫ КИНО ЕРТӨНЦ</span><span>01 / 06</span></div>
+      </section>
 
       <section id="movies" className="movies-section">
+        <div className="section-topline"><span className="gold-label">ТАНЫ СОНИРХОЛД</span><span className="section-rule" /></div>
         <div className="section-heading">
           <div>
-            <span className="gold-label">DISCOVER</span>
-            <h2>🔥 Онцлох кинонууд</h2>
+            <h2>Киноны <em>сан</em></h2>
+            <p>Сонгосон бүтээлүүдээ нэг дороос</p>
           </div>
-          <span className="movie-count">
-            {filtered.length} кино
-          </span>
+          <span className="movie-count">{filtered.length} КИНО</span>
+        </div>
+
+        <div className="category-list" aria-label="Киноны төрлөөр шүүх">
+          {categories.map((category) => (
+            <button
+              key={category}
+              className={`category-chip ${activeCategory === category ? "category-active" : ""}`}
+              onClick={() => setActiveCategory(category)}
+            >{category}</button>
+          ))}
         </div>
 
         {filtered.length === 0 ? (
-          <p className="empty">Кино олдсонгүй.</p>
+          <div className="empty-state"><span>⌕</span><h3>Кино олдсонгүй</h3><p>Өөр нэр эсвэл ангиллаар хайгаад үзээрэй.</p></div>
         ) : (
           <div className="movie-grid">
-            {filtered.map((movie) => (
-              <article
-                className="movie-card"
-                key={movie.title}
-                onClick={() => setFeaturedMovie(movie)}
-              >
-                <div className="poster-wrap">
-                  <img src={movie.poster} alt={movie.title} />
-                  <div className="poster-overlay">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedMovie(movie);
-                      }}
-                    >
-                      ▶ Үзэх
-                    </button>
+            {filtered.map((movie, index) => (
+              <article className="movie-card" key={movie.title}>
+                <button
+                  className="poster-button"
+                  onClick={() => { setFeaturedMovie(movie); setSelectedMovie(movie); }}
+                  aria-label={`${movie.title} дэлгэрэнгүй үзэх`}
+                >
+                  <div className="poster-wrap">
+                    <img src={movie.poster} alt={movie.title} loading="lazy" />
+                    <span className="card-index">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="language-badge">Монгол хадмал</span>
+                    <span className="poster-play">▶</span>
                   </div>
-                </div>
-
+                </button>
                 <div className="card-info">
-                  <h3>{movie.title}</h3>
-                  <p>{movie.year} · {movie.genre}</p>
-                  <button
-                    className="detail-button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedMovie(movie);
-                    }}
-                  >
-                    Дэлгэрэнгүй →
-                  </button>
+                  <div><h3>{movie.title}</h3><p>{movie.year} <span>·</span> {movie.genre}</p></div>
+                  <button className="card-more" onClick={() => setSelectedMovie(movie)} aria-label={`${movie.title} нээх`}>↗</button>
                 </div>
               </article>
             ))}
@@ -191,659 +177,154 @@ export default function Home() {
       </section>
 
       <section id="about" className="about">
-        <span className="gold-label">ABOUT US</span>
-        <h2>KINO<span>plus</span></h2>
-        <p>
-          Таны дуртай кино, цувралыг нэг дороос.
-          KINOplus — кино ертөнцийн шинэ аялал.
-        </p>
+        <span className="gold-label">WELCOME TO KINOPLUS</span>
+        <h2>Таны кино ертөнц.</h2>
+        <p>Таны дуртай кино, цувралыг нэг дороос. KINOplus — кино ертөнцийн шинэ аялал.</p>
       </section>
 
       <footer className="footer">
-        <a href="/" className="logo">
-          KINO<span>plus</span>
-        </a>
+        <a href="#home" className="logo">KINO<span>plus</span></a>
         <p>© 2026 KINOplus. Бүх эрх хуулиар хамгаалагдсан.</p>
+        <a href="#home" className="back-top">ДЭЭШ БУЦАХ ↑</a>
       </footer>
 
       {selectedMovie && (
-        <div
-          className="modal"
-          onClick={() => setSelectedMovie(null)}
-        >
-          <div
-            className="modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="close-button"
-              onClick={() => setSelectedMovie(null)}
-            >
-              ✕
-            </button>
-
-            <img
-              className="modal-poster"
-              src={selectedMovie.poster}
-              alt={selectedMovie.title}
-            />
-
-            <h2>{selectedMovie.title}</h2>
-            <p>{selectedMovie.year} · {selectedMovie.genre}</p>
-
+        <div className="modal" onClick={() => setSelectedMovie(null)}>
+          <div className="modal-content" onClick={(event) => event.stopPropagation()}>
+            <button className="close-button" onClick={() => setSelectedMovie(null)} aria-label="Хаах">✕</button>
+            <div className="modal-heading">
+              <img className="modal-poster" src={selectedMovie.poster} alt={selectedMovie.title} />
+              <div><span className="gold-label">KINOPLUS CINEMA</span><h2>{selectedMovie.title}</h2><p>{selectedMovie.year} · {selectedMovie.genre}</p></div>
+            </div>
+            <p className="modal-description">{selectedMovie.description}</p>
             {selectedMovie.videoId ? (
               <iframe
                 src={`https://iframe.mediadelivery.net/embed/841831/${selectedMovie.videoId}`}
                 className="video-player"
                 allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
+                title={`${selectedMovie.title} видео тоглуулагч`}
               />
             ) : (
-              <p className="coming-soon">
-                Энэ киноны видео удахгүй нэмэгдэнэ.
-              </p>
+              <p className="coming-soon">Энэ киноны видео удахгүй нэмэгдэнэ.</p>
             )}
           </div>
         </div>
       )}
 
       <style jsx global>{`
-        * {
-          box-sizing: border-box;
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: #080a10; color: #f7f5ef; font-family: Arial, Helvetica, sans-serif; }
+        button, input { font: inherit; }
+        .site { min-height: 100vh; overflow: hidden; background: #080a10; }
+        .header { position: sticky; top: 0; z-index: 100; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(7,9,15,.91); border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(20px); }
+        .logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
+        .logo span { color: #e6c36c; }
+        .nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 38px); }
+        .nav a { position: relative; color: #c5c5c9; text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s; }
+        .nav a:hover, .nav a.nav-active { color: #f0d58d; }
+        .search-wrap { display: flex; align-items: center; gap: 8px; width: 190px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.13); border-radius: 30px; background: rgba(255,255,255,.055); color: #d9bd70; }
+        .search-wrap > span { font-size: 23px; line-height: 16px; }
+        .search { width: 100%; min-width: 0; border: 0; outline: 0; color: white; background: transparent; font-size: 13px; }
+        .search::placeholder { color: #8d9098; }
+        .hero { position: relative; isolation: isolate; min-height: 590px; display: flex; align-items: center; padding: 75px 9%; overflow: hidden; background: #090d18; }
+        .hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background-image: var(--hero-image); background-size: cover; background-position: center 35%; filter: blur(30px) brightness(.27) saturate(.65); transform: scale(1.12); opacity: .7; }
+        .hero-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #080a10 2%, rgba(8,10,16,.94) 35%, rgba(8,10,16,.55) 68%, rgba(8,10,16,.45)), linear-gradient(0deg, #080a10 0%, transparent 28%, rgba(8,10,16,.15) 100%); }
+        .hero-content { position: relative; z-index: 2; width: 55%; max-width: 610px; }
+        .eyebrow, .gold-label { display: flex; align-items: center; gap: 10px; color: #d8b968; font-size: 10px; font-weight: 800; letter-spacing: 3px; }
+        .eyebrow-line { width: 28px; height: 1px; background: #d8b968; }
+        .hero-kicker { margin: 38px 0 8px; color: #d9c58e; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+        .hero h1 { margin: 0 0 18px; font-size: clamp(48px, 7vw, 82px); line-height: .98; letter-spacing: -3px; font-weight: 900; text-shadow: 0 8px 35px rgba(0,0,0,.3); }
+        .movie-meta { display: flex; align-items: center; gap: 13px; color: #d6c99f; font-size: 13px; font-weight: 600; }
+        .movie-meta i { width: 4px; height: 4px; border-radius: 50%; background: #b99a53; }
+        .quality { padding: 3px 6px; border: 1px solid rgba(220,190,115,.55); border-radius: 3px; font-size: 9px; letter-spacing: 1px; }
+        .hero-description { max-width: 430px; margin: 22px 0 0; color: #c2c3c8; font-size: 15px; line-height: 1.85; }
+        .hero-actions { display: flex; align-items: center; gap: 13px; margin-top: 30px; }
+        .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 25px; border-radius: 4px; font-size: 13px; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform .2s, background .2s; }
+        .primary-button { border: 0; color: #17130a; background: linear-gradient(135deg, #f0d991, #c59b49); box-shadow: 0 8px 25px rgba(190,150,65,.18); }
+        .secondary-button { border: 1px solid rgba(255,255,255,.25); color: #f1eee6; background: rgba(255,255,255,.04); }
+        .primary-button:hover, .secondary-button:hover { transform: translateY(-3px); }
+        .hero-poster-frame { position: absolute; top: 50%; right: 11%; width: min(28vw, 300px); height: 430px; transform: translateY(-48%) rotate(2deg); border: 1px solid rgba(236,210,145,.35); border-radius: 5px; box-shadow: 0 28px 75px rgba(0,0,0,.55); overflow: hidden; }
+        .hero-poster-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .poster-glow { position: absolute; inset: 0; box-shadow: inset 0 0 45px rgba(0,0,0,.25); background: linear-gradient(0deg, rgba(0,0,0,.2), transparent 40%); }
+        .hero-bottom { position: absolute; right: 6%; bottom: 24px; left: 6%; display: flex; justify-content: space-between; color: rgba(222,205,160,.55); font-size: 9px; font-weight: 700; letter-spacing: 2px; }
+        .movies-section { padding: 65px 6% 75px; }
+        .section-topline { display: flex; align-items: center; gap: 20px; }
+        .section-rule { height: 1px; flex: 1; background: linear-gradient(90deg, rgba(210,177,99,.35), transparent); }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 13px 0 27px; }
+        .section-heading h2 { margin: 0; color: #f5f2eb; font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.5px; }
+        .section-heading h2 em { color: #d8b968; font-style: normal; }
+        .section-heading p { margin: 8px 0 0; color: #858994; font-size: 13px; }
+        .movie-count { color: #c5a85e; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+        .category-list { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 28px; }
+        .category-chip { padding: 9px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; color: #aeb1b9; background: rgba(255,255,255,.025); font-size: 11px; cursor: pointer; transition: .2s; }
+        .category-chip:hover, .category-active { border-color: #c9a85e; color: #17130a; background: #d8b968; }
+        .movie-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 19px; }
+        .movie-card { min-width: 0; animation: riseIn .45s ease both; }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .poster-button { display: block; width: 100%; padding: 0; border: 0; text-align: left; background: transparent; cursor: pointer; }
+        .poster-wrap { position: relative; overflow: hidden; aspect-ratio: 2 / 3; border: 1px solid rgba(255,255,255,.1); border-radius: 4px; background: #141925; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+        .poster-wrap::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(0deg, rgba(0,0,0,.65), transparent); pointer-events: none; }
+        .poster-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s, filter .45s; }
+        .movie-card:hover .poster-wrap img { transform: scale(1.07); filter: brightness(.72); }
+        .card-index { position: absolute; z-index: 2; top: 10px; left: 10px; color: rgba(255,255,255,.85); font-size: 10px; font-weight: 800; text-shadow: 0 2px 6px #000; }
+        .language-badge { position: absolute; z-index: 2; bottom: 11px; left: 10px; padding: 6px 8px; border: 1px solid rgba(232,205,140,.55); border-radius: 2px; color: #f1d99b; background: rgba(8,10,16,.75); font-size: 9px; font-weight: 700; }
+        .poster-play { position: absolute; z-index: 3; top: 50%; left: 50%; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(240,217,155,.8); border-radius: 50%; color: #17130a; background: #e5c675; opacity: 0; transform: translate(-50%, -40%); transition: .25s; }
+        .movie-card:hover .poster-play { opacity: 1; transform: translate(-50%, -50%); }
+        .card-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 1px 0; }
+        .card-info h3 { overflow: hidden; margin: 0; color: #eeeae1; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+        .card-info p { margin: 7px 0 0; color: #858994; font-size: 10px; }
+        .card-info p span { padding: 0 4px; color: #c5a85e; }
+        .card-more { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; color: #d7b968; background: transparent; cursor: pointer; }
+        .card-more:hover { color: #111; background: #d7b968; }
+        .empty-state { padding: 55px 15px; border: 1px solid rgba(255,255,255,.08); text-align: center; color: #999; }
+        .empty-state > span { color: #d8b968; font-size: 35px; }
+        .empty-state h3 { color: #eee; }
+        .empty-state p { font-size: 13px; }
+        .about { margin: 0 6% 65px; padding: 55px 25px; border: 1px solid rgba(210,177,99,.22); border-radius: 5px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(177,139,62,.12), transparent 65%), #0d111a; }
+        .about .gold-label { justify-content: center; }
+        .about h2 { margin: 15px 0 10px; color: #f5f1e8; font-size: 32px; letter-spacing: -1px; }
+        .about p { margin: 0 auto; max-width: 480px; color: #9da1aa; font-size: 13px; line-height: 1.8; }
+        .footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px 6%; border-top: 1px solid rgba(255,255,255,.08); }
+        .footer .logo { font-size: 23px; }
+        .footer p { color: #707580; font-size: 11px; }
+        .back-top { color: #c9ad6a; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-decoration: none; }
+        .modal { position: fixed; z-index: 1000; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); }
+        .modal-content { position: relative; width: 100%; max-width: 850px; max-height: 92vh; padding: 28px; overflow-y: auto; border: 1px solid rgba(216,185,104,.35); border-radius: 7px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); }
+        .close-button { position: absolute; z-index: 2; top: 15px; right: 15px; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; color: white; background: #252b37; cursor: pointer; }
+        .modal-heading { display: flex; align-items: center; gap: 20px; padding-right: 35px; }
+        .modal-poster { width: 90px; border-radius: 3px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
+        .modal-heading .gold-label { font-size: 9px; }
+        .modal-heading h2 { margin: 8px 0; font-size: 27px; }
+        .modal-heading p, .modal-description { color: #aeb3bd; font-size: 13px; line-height: 1.7; }
+        .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 18px; border: 0; border-radius: 4px; background: #05070b; }
+        .coming-soon { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
+        @media (max-width: 1050px) { .movie-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hero-poster-frame { right: 7%; width: 28vw; height: 390px; } }
+        @media (max-width: 720px) {
+          .header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; }
+          .logo { font-size: 25px; }
+          .nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
+          .nav a { font-size: 11px; }
+          .search-wrap { width: 155px; margin-left: auto; padding: 8px 11px; }
+          .hero { min-height: 570px; align-items: flex-end; padding: 55px 23px 75px; }
+          .hero-shade { background: linear-gradient(0deg, #080a10 5%, rgba(8,10,16,.9) 43%, rgba(8,10,16,.2) 100%); }
+          .hero-content { width: 100%; max-width: none; }
+          .hero-kicker { margin-top: 175px; }
+          .hero h1 { font-size: clamp(43px, 12vw, 62px); letter-spacing: -2px; }
+          .hero-description { font-size: 13px; }
+          .hero-poster-frame { top: 25px; right: 24px; width: 125px; height: 185px; transform: rotate(3deg); }
+          .hero-bottom { bottom: 20px; }
+          .movies-section { padding: 45px 18px 55px; }
+          .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 13px; }
+          .section-heading h2 { font-size: 32px; }
+          .category-list { gap: 7px; }
+          .category-chip { padding: 8px 11px; font-size: 10px; }
+          .about { margin: 0 18px 45px; padding: 40px 18px; }
+          .footer { flex-wrap: wrap; justify-content: center; text-align: center; }
+          .footer p { width: 100%; order: 3; }
         }
-
-        html {
-          scroll-behavior: smooth;
-        }
-
-        body {
-          margin: 0;
-          background: #080b14;
-          color: white;
-          font-family: Arial, sans-serif;
-        }
-
-        .site {
-          min-height: 100vh;
-          background: #080b14;
-        }
-
-        .header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 25px;
-  padding: 17px 5%;
-  background: rgba(5, 6, 9, 0.88);
-  border-bottom: 1px solid rgba(255,255,255,0.10);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-.logo {
-  display: inline-block !important;
-  width: max-content !important;
-  min-width: max-content !important;
-  flex-shrink: 0 !important;
-  overflow: visible !important;
-  white-space: nowrap !important;
-
-  color: #ffffff !important;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 32px !important;
-  font-style: italic !important;
-  font-weight: 900 !important;
-
-  letter-spacing: -1.3px !important;
-  line-height: 1.3 !important;
-  padding: 2px 7px 5px 2px;
-
-  text-decoration: none;
-}
-
-.logo span {
-  display: inline-block !important;
-  padding-right: 5px;
-
-  background: linear-gradient(
-    120deg,
-    #fff1a8,
-    #ffd447,
-    #d49b27
-  );
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent;
-}
-
-nav {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-nav a {
-  position: relative;
-  color: #dedede;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 600;
-  padding: 12px 0;
-  transition: color .25s;
-}
-
-nav a::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -8px;
-  width: 0;
-  height: 3px;
-  background: #f5c928;
-  border-radius: 5px;
-  transform: translateX(-50%);
-  box-shadow: 0 0 12px rgba(245,201,40,.65);
-  transition: width .25s;
-}
-
-nav a:hover {
-  color: #ffffff;
-}
-
-nav a:hover::after {
-  width: 100%;
-}
-
-nav a.active {
-  color: #ffffff;
-}
-
-nav a.active::after {
-  width: 100%;
-}
-
-.search {
-  width: 200px;
-  padding: 12px 17px;
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 30px;
-  color: white;
-  outline: none;
-  transition: .25s;
-}
-
-.search:focus {
-  border-color: #f5c928;
-  box-shadow: 0 0 12px rgba(245,201,40,.12);
-}
-
-        .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 530px;
-  display: flex;
-  align-items: center;
-  padding: 65px 8%;
-  background: #08090d;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: -50%;
-  z-index: 0;
-  background:
-    radial-gradient(
-      ellipse at 75% 45%,
-      rgba(35, 55, 95, 0.38),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 25% 70%,
-      rgba(180, 140, 55, 0.09),
-      transparent 40%
-    );
-  background-size: 160% 160%;
-  animation: cinematicGlow 16s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes cinematicGlow {
-  0% {
-    transform: translate(-3%, 0);
-  }
-  100% {
-    transform: translate(3%, -2%);
-  }
-}
-
-.hero-art {
-  right: -12%;
-  width: 65%;
-  opacity: 0.7;
-}
-
-.hero-art img {
-  opacity: 0.20;
-}
-
-.hero-content {
-  max-width: 100%;
-}
-.hero-art img {
-  width: 100%;
-  height: 90%;
-  object-fit: contain;
-  object-position: right center;
-  opacity: 0.28;
-  filter: saturate(0.75);
-  animation: posterFloat 7s ease-in-out infinite alternate;
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 35%,
-    black 100%
-  );
-}
-
-@keyframes posterFloat {
-  from {
-    transform: translateY(5px);
-    opacity: 0.22;
-  }
-  to {
-    transform: translateY(-7px);
-    opacity: 0.34;
-  }
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 550px;
-}
-
-        .eyebrow, .gold-label {
-          color: #d6b45a;
-          font-size: 12px;
-          font-weight: bold;
-          letter-spacing: 3px;
-        }
-
-        .hero h1 {
-          font-size: clamp(42px, 6vw, 70px);
-          margin: 20px 0;
-          font-weight: 900;
-        }
-
-        .movie-info {
-          color: #d6b45a;
-          font-size: 17px;
-        }
-
-        .movie-info span {
-          margin: 0 10px;
-        }
-
-        .hero-description {
-          color: #ccc;
-          line-height: 1.8;
-          font-size: 16px;
-          max-width: 430px;
-        }
-
-        .watch-button {
-          margin-top: 20px;
-          padding: 14px 32px;
-          border: none;
-          border-radius: 30px;
-          background: linear-gradient(135deg, #f0d68b, #b58b37);
-          color: #080b14;
-          font-weight: bold;
-          font-size: 16px;
-          cursor: pointer;
-        }
-
-        .watch-button:hover {
-          transform: scale(1.04);
-        }
-
-        .movies-section {
-          padding: 45px 6%;
-        }
-
-        .section-heading {
-          display: flex;
-          justify-content: space-between;
-          align-items: end;
-          margin-bottom: 28px;
-        }
-
-        .section-heading h2 {
-          font-size: 27px;
-          margin: 10px 0 0;
-        }
-
-        .movie-count {
-          color: #aaa;
-          font-size: 14px;
-        }
-
-        .movie-grid {
-          display: grid;
-          grid-template-columns: repeat(6, minmax(0, 1fr));
-          gap: 20px;
-        }
-
-        .movie-card {
-          min-width: 0;
-          background: #111827;
-          border-radius: 12px;
-          overflow: hidden;
-          border: 1px solid #252b38;
-          transition: .25s;
-          cursor: pointer;
-        }
-
-        .movie-card:hover {
-          transform: translateY(-7px);
-          border-color: #c9a44c;
-          box-shadow: 0 12px 30px rgba(0,0,0,.35);
-        }
-
-        .poster-wrap {
-          position: relative;
-          overflow: hidden;
-        }
-
-        .poster-wrap img {
-          width: 100%;
-          height: 270px;
-          display: block;
-          object-fit: cover;
-          transition: .3s;
-        }
-
-        .movie-card:hover .poster-wrap img {
-          transform: scale(1.06);
-        }
-
-        .poster-overlay {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: rgba(0,0,0,.55);
-          opacity: 0;
-          transition: .25s;
-        }
-
-        .movie-card:hover .poster-overlay {
-          opacity: 1;
-        }
-
-        .poster-overlay button {
-          padding: 11px 22px;
-          border: none;
-          border-radius: 25px;
-          background: #d6b45a;
-          font-weight: bold;
-          cursor: pointer;
-        }
-
-        .card-info {
-          padding: 13px;
-        }
-
-        .card-info h3 {
-          margin: 0;
-          font-size: 16px;
-        }
-
-        .card-info p {
-          color: #aaa;
-          font-size: 13px;
-        }
-
-        .detail-button {
-          background: transparent;
-          border: none;
-          color: #d6b45a;
-          padding: 5px 0;
-          cursor: pointer;
-        }
-
-        .about {
-          margin: 30px 6%;
-          padding: 55px 25px;
-          text-align: center;
-          background: linear-gradient(135deg, #151d2d, #0b101b);
-          border: 1px solid #51462d;
-          border-radius: 18px;
-        }
-
-        .about h2 {
-          font-size: 38px;
-        }
-
-        .about p {
-          color: #bbb;
-          line-height: 1.8;
-        }
-
-        .footer {
-          padding: 30px 6%;
-          text-align: center;
-          border-top: 1px solid #242a36;
-          color: #888;
-        }
-
-        .footer .logo {
-          font-size: 24px;
-        }
-
-        .modal {
-          position: fixed;
-          inset: 0;
-          z-index: 1000;
-          background: rgba(0,0,0,.94);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 20px;
-          overflow-y: auto;
-        }
-
-        .modal-content {
-          position: relative;
-          width: 100%;
-          max-width: 750px;
-          padding: 25px;
-          border: 1px solid #51462d;
-          border-radius: 18px;
-          background: #111827;
-          text-align: center;
-        }
-
-        .modal-poster {
-          width: 120px;
-          border-radius: 10px;
-        }
-
-        .modal-content p {
-          color: #aaa;
-        }
-
-        .close-button {
-          position: absolute;
-          right: 15px;
-          top: 15px;
-          background: #30394b;
-          color: white;
-          border: none;
-          border-radius: 50%;
-          width: 38px;
-          height: 38px;
-          cursor: pointer;
-        }
-
-        .video-player {
-          width: 100%;
-          aspect-ratio: 16 / 9;
-          border: none;
-          border-radius: 12px;
-          margin-top: 15px;
-        }
-
-        .coming-soon, .empty {
-          color: #d6b45a;
-          padding: 25px;
-        }
-
-        @media (max-width: 1000px) {
-          .movie-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-          }
-        }
-
-        @media (max-width: 650px) {
-          .header {
-            padding: 14px 18px;
-            flex-wrap: wrap;
-            gap: 14px;
-          }
-
-          .logo {
-            font-size: 25px;
-          }
-
-          nav {
-            order: 3;
-            width: 100%;
-            justify-content: space-between;
-            gap: 8px;
-          }
-
-          nav a {
-            font-size: 12px;
-          }
-
-          .search {
-            width: 145px;
-          }
-
-        
-          .hero h1 {
-            font-size: 43px;
-          }
-
-          .hero-description {
-            font-size: 14px;
-          }
-
-          .movies-section {
-            padding: 30px 16px;
-          }
-
-          .movie-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-          }
-
-          .poster-wrap img {
-            height: 230px;
-          }
-
-          .card-info {
-            padding: 10px;
-          }
-
-          .card-info h3 {
-            font-size: 14px;
-          }
-
-          .about {
-            margin: 20px 16px;
-          }
-        }
-          /* FINAL KINOplus HERO DESIGN */
-
-.hero {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  position: relative !important;
-  min-height: 530px;
-  padding: 65px 8%;
-  overflow: hidden;
-  background: #08090d !important;
-}
-
-.hero-content {
-  order: 1 !important;
-  position: relative !important;
-  z-index: 5 !important;
-  width: 50% !important;
-  max-width: 550px;
-  margin: 0 !important;
-  text-align: left !important;
-}
-
-.hero-art {
-  order: 2 !important;
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  width: 46% !important;
-  height: 450px !important;
-  min-height: 0 !important;
-  flex: 0 0 46% !important;
-  margin-left: auto !important;
-}
-
-.hero-art img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  opacity: 0.30 !important;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 30%,
-    black
-  );
-  animation: posterFloat 7s ease-in-out infinite alternate;
-}
-
-@keyframes posterFloat {
-  from { transform: translateY(5px); }
-  to { transform: translateY(-7px); }
-}
-
-@media (max-width: 650px) {
-  .hero {
-    flex-direction: column !important;
-  }
-
-  .hero-content,
-  .hero-art {
-    width: 100% !important;
-    flex-basis: auto !important;
-  }
-
-  .hero-art {
-    height: 250px !important;
-  }
-}
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
       `}</style>
     </main>
   );
