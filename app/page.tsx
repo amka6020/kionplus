@@ -58,7 +58,28 @@ const movies: Movie[] = [
   },
 ];
 
-const categories = ["Бүгд", "Action", "Sci-Fi", "Fantasy", "Thriller", "Romance", "Animation"];
+const categories = [
+  { label: "Бүгд", value: "Бүгд" },
+  { label: "Адал явдалт", value: "Action" },
+  { label: "Шинжлэх ухааны уран зөгнөлт", value: "Sci-Fi" },
+  { label: "Зөгнөлт", value: "Fantasy" },
+  { label: "Триллер", value: "Thriller" },
+  { label: "Романтик", value: "Romance" },
+  { label: "Хүүхэлдэйн кино", value: "Animation" },
+];
+
+const genreLabels: Record<string, string> = {
+  Action: "Адал явдалт",
+  "Sci-Fi": "Шинжлэх ухааны уран зөгнөлт",
+  Fantasy: "Зөгнөлт",
+  Thriller: "Триллер",
+  Romance: "Романтик",
+  Animation: "Хүүхэлдэйн кино",
+};
+
+function genreLabel(genre: string) {
+  return genreLabels[genre] || genre;
+}
 
 export default function Home() {
   const [search, setSearch] = useState("");
@@ -71,7 +92,7 @@ export default function Home() {
     return movies.filter((movie) => {
       const matchesSearch =
         movie.title.toLowerCase().includes(term) ||
-        movie.genre.toLowerCase().includes(term) ||
+        genreLabel(movie.genre).toLowerCase().includes(term) ||
         String(movie.year).includes(term);
       const matchesCategory = activeCategory === "Бүгд" || movie.genre === activeCategory;
       return matchesSearch && matchesCategory;
@@ -110,7 +131,7 @@ export default function Home() {
           <h1>{featuredMovie.title}</h1>
           <div className="movie-meta">
             <span>{featuredMovie.year}</span><i />
-            <span>{featuredMovie.genre}</span><i />
+            <span>{genreLabel(featuredMovie.genre)}</span><i />
             <span className="quality">HD</span>
           </div>
           <p className="hero-description">
@@ -141,10 +162,10 @@ export default function Home() {
         <div className="category-list" aria-label="Киноны төрлөөр шүүх">
           {categories.map((category) => (
             <button
-              key={category}
-              className={`category-chip ${activeCategory === category ? "category-active" : ""}`}
-              onClick={() => setActiveCategory(category)}
-            >{category}</button>
+              key={category.value}
+              className={`category-chip ${activeCategory === category.value ? "category-active" : ""}`}
+              onClick={() => setActiveCategory(category.value)}
+            >{category.label}</button>
           ))}
         </div>
 
@@ -167,7 +188,7 @@ export default function Home() {
                   </div>
                 </button>
                 <div className="card-info">
-                  <div><h3>{movie.title}</h3><p>{movie.year} <span>·</span> {movie.genre}</p></div>
+                  <div><h3>{movie.title}</h3><p>{movie.year} <span>·</span> {genreLabel(movie.genre)}</p></div>
                   <button className="card-more" onClick={() => setSelectedMovie(movie)} aria-label={`${movie.title} нээх`}>↗</button>
                 </div>
               </article>
@@ -194,7 +215,7 @@ export default function Home() {
             <button className="close-button" onClick={() => setSelectedMovie(null)} aria-label="Хаах">✕</button>
             <div className="modal-heading">
               <img className="modal-poster" src={selectedMovie.poster} alt={selectedMovie.title} />
-              <div><span className="gold-label">KINOPLUS CINEMA</span><h2>{selectedMovie.title}</h2><p>{selectedMovie.year} · {selectedMovie.genre}</p></div>
+              <div><span className="gold-label">KINOPLUS CINEMA</span><h2>{selectedMovie.title}</h2><p>{selectedMovie.year} · {genreLabel(selectedMovie.genre)}</p></div>
             </div>
             <p className="modal-description">{selectedMovie.description}</p>
             {selectedMovie.videoId ? (
@@ -217,8 +238,8 @@ export default function Home() {
         html { scroll-behavior: smooth; }
         body { margin: 0; background: #080a10; color: #f7f5ef; font-family: Arial, Helvetica, sans-serif; }
         button, input { font: inherit; }
-        .site { min-height: 100vh; overflow: hidden; background: #080a10; }
-        : center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(7,9,15,.91); border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(20px); }
+        .site { min-height: 100vh; overflow-x: clip; background: #080a10; }
+        .header { position: sticky; top: 0; z-index: 1000; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(12,15,24,.68); border-bottom: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
         .logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
         .logo span { color: #e6c36c; }
         .nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 38px); }
@@ -302,7 +323,7 @@ export default function Home() {
         .coming-soon { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
         @media (max-width: 1050px) { .movie-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hero-poster-frame { right: 7%; width: 28vw; height: 390px; } }
         @media (max-width: 720px) {
-          .header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; }
+          .header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; background: rgba(12,15,24,.76); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); }
           .logo { font-size: 25px; }
           .nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
           .nav a { font-size: 11px; }
