@@ -1,217 +1,363 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-const series = [
-{
-title: "Wednesday",
-year: 2022,
-genre: "Mystery",
-poster: "https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
-},
-{
-title: "Stranger Things",
-year: 2016,
-genre: "Sci-Fi",
-poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg",
-},
-{
-title: "Game of Thrones",
-year: 2011,
-genre: "Fantasy",
-poster: "https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
-},
-{
-title: "The Witcher",
-year: 2019,
-genre: "Fantasy",
-poster: "https://image.tmdb.org/t/p/w500/7vjaCdMw15FEbXyLQTVa04URsPm.jpg",
-},
+type Series = {
+  title: string;
+  year: number;
+  genre: string;
+  seasons: number;
+  poster: string;
+  description: string;
+  status: string;
+};
+
+const seriesList: Series[] = [
+  {
+    title: "Breaking Bad",
+    year: 2008,
+    genre: "Crime",
+    seasons: 5,
+    poster: "https://image.tmdb.org/t/p/w500/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg",
+    description: "Энгийн амьдралтай химийн багшийн амьдрал гэнэтийн сонголтуудаар хэрхэн өөрчлөгдөх тухай хүчтэй драм.",
+    status: "Дууссан",
+  },
+  {
+    title: "Stranger Things",
+    year: 2016,
+    genre: "Sci-Fi",
+    seasons: 5,
+    poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfgn8FAKuyh4z.jpg",
+    description: "Нууцлаг үйл явдал, ер бусын хүч болон нөхөрлөлийн тухай өрнөл ихтэй адал явдал.",
+    status: "Үргэлжилж буй",
+  },
+  {
+    title: "Game of Thrones",
+    year: 2011,
+    genre: "Fantasy",
+    seasons: 8,
+    poster: "https://image.tmdb.org/t/p/w500/1XS1ോ?x",
+    description: "Эрх мэдэл, хаан ширээний төлөөх тэмцэл, нууц болон домгийн ертөнцийн тухай туульс.",
+    status: "Дууссан",
+  },
+  {
+    title: "Wednesday",
+    year: 2022,
+    genre: "Mystery",
+    seasons: 2,
+    poster: "https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+    description: "Өвөрмөц зан араншинтай Уэнсдей шинэ сургуульдаа нууцлаг хэргүүдийн учрыг тайлна.",
+    status: "Үргэлжилж буй",
+  },
+  {
+    title: "The Last of Us",
+    year: 2023,
+    genre: "Drama",
+    seasons: 2,
+    poster: "https://image.tmdb.org/t/p/w500/dmo6TYuuJgaYinXBPjrgG9mB5od.jpg",
+    description: "Хүнд хэцүү ертөнцөөр аялж буй хоёр хүний амьд үлдэх тэмцэл, итгэл найдварын тухай.",
+    status: "Үргэлжилж буй",
+  },
+  {
+    title: "Squid Game",
+    year: 2021,
+    genre: "Thriller",
+    seasons: 3,
+    poster: "https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg",
+    description: "Их хэмжээний шагналын төлөө өрсөлдөх хүмүүсийн сэтгэлзүйн сорилт, нууцлаг тоглоом.",
+    status: "Дууссан",
+  },
+  {
+    title: "Sherlock",
+    year: 2010,
+    genre: "Crime",
+    seasons: 4,
+    poster: "https://image.tmdb.org/t/p/w500/7WTsnHkbA0FaG6R9twfFde0I9hl.jpg",
+    description: "Лондонд өрнөх оньсого мэт хэргүүдийг Шерлок Холмс өөрийн хурц ухаанаар тайлна.",
+    status: "Дууссан",
+  },
+  {
+    title: "The Witcher",
+    year: 2019,
+    genre: "Fantasy",
+    seasons: 4,
+    poster: "https://image.tmdb.org/t/p/w500/7vja8xIBY7O5G2fYbZ3p7K7mJ8h.jpg",
+    description: "Мангастай тэмцэгч Геральтын хувь тавилан, ид шид болон аюулт ертөнцийн тухай.",
+    status: "Үргэлжилж буй",
+  },
 ];
 
+const categories = [
+  { label: "Бүгд", value: "Бүгд" },
+  { label: "Гэмт хэрэг", value: "Crime" },
+  { label: "Уран зөгнөлт", value: "Fantasy" },
+  { label: "Шинжлэх ухааны уран зөгнөлт", value: "Sci-Fi" },
+  { label: "Нууцлаг", value: "Mystery" },
+  { label: "Драм", value: "Drama" },
+  { label: "Триллер", value: "Thriller" },
+];
+
+const genreLabels: Record<string, string> = {
+  Crime: "Гэмт хэрэг",
+  Fantasy: "Уран зөгнөлт",
+  "Sci-Fi": "Шинжлэх ухааны уран зөгнөлт",
+  Mystery: "Нууцлаг",
+  Drama: "Драм",
+  Thriller: "Триллер",
+};
+
 export default function SeriesPage() {
-    const [selectedSeries, setSelectedSeries] = useState<any>(null);
-return (
-<main style={{
-minHeight: "100vh",
-background: "#080b14",
-color: "white",
-padding: "30px",
-fontFamily: "Arial"
-}}>
-<h1 style={{
-color: "#D6B45A",
-fontSize: "32px",
-borderBottom: "1px solid #C9A44C",
-paddingBottom: "20px"
-}}>
-🎬 KINOplus — Цувралууд
-</h1>
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("Бүгд");
+  const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
+  const [featured, setFeatured] = useState(seriesList[1]);
 
-  <a href="/" style={{
-    color: "#E8D6A3",
-    textDecoration: "none"
-  }}>
-    ← Нүүр хуудас руу буцах
-  </a>
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return seriesList.filter((item) => {
+      const matchesSearch =
+        item.title.toLowerCase().includes(term) ||
+        (genreLabels[item.genre] || item.genre).toLowerCase().includes(term) ||
+        String(item.year).includes(term);
+      const matchesCategory =
+        activeCategory === "Бүгд" || item.genre === activeCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [search, activeCategory]);
 
-  <h2 style={{ marginTop: "35px" }}>
-    📺 Онцлох цувралууд
-  </h2>
+  return (
+    <main className="series-site">
+      <header className="series-header">
+        <a href="/" className="series-logo">KINO<span>plus</span></a>
+        <nav className="series-nav" aria-label="Үндсэн цэс">
+          <a href="/">Нүүр</a>
+          <a href="/#movies">Кинонууд</a>
+          <a className="active" href="/series">Цувралууд</a>
+          <a href="/#about">Бидний тухай</a>
+        </nav>
+        <label className="series-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Цуврал хайх..."
+            aria-label="Цуврал хайх"
+          />
+        </label>
+      </header>
 
-  <section style={{
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-    gap: "20px"
-  }}>
-    {series.map((item) => (
-      <article key={item.title} style={{
-        background: "#171d2b",
-        padding: "18px",
-        border: "1px solid #C9A44C",
-        borderRadius: "15px",
-        textAlign: "center"
-      }}>
-        <img
-          src={item.poster}
-          alt={item.title}
-          style={{
-            width: "100%",
-            height: "280px",
-            objectFit: "cover",
-            borderRadius: "10px"
-          }}
-        />
-        <h3>{item.title}</h3>
-        <p style={{ color: "#aaa" }}>
-          {item.year} · {item.genre}
-        </p>
-        <button
-        
-  onClick={() => setSelectedSeries(item)}
-  style={{
-    background: "#C9A44C",
-    color: "#080b14",
-    border: "none",
-    padding: "10px 22px",
-    borderRadius: "8px",
-    fontWeight: "bold",
-    cursor: "pointer",
-    marginTop: "10px"
-  }}
->
-  Дэлгэрэнгүй
-</button>
-      </article>
-    ))}
-  </section>
-{selectedSeries && (
+      <section className="series-hero" style={{ "--series-bg": `url(${featured.poster})` } as React.CSSProperties}>
+        <div className="series-hero-shade" />
+        <div className="series-hero-copy">
+          <div className="series-eyebrow"><i /> KINOPLUS SERIES COLLECTION</div>
+          <p className="series-kicker">ОНЦЛОХ ЦУВРАЛ</p>
+          <h1>{featured.title}</h1>
+          <div className="series-meta">
+            <span>{featured.year}</span><b /> <span>{genreLabels[featured.genre] || featured.genre}</span><b />
+            <span>{featured.seasons} бүлэг</span>
+          </div>
+          <p className="series-description">{featured.description}</p>
+          <div className="series-actions">
+            <button className="series-primary" onClick={() => setSelectedSeries(featured)}>Дэлгэрэнгүй <span>↗</span></button>
+            <a className="series-secondary" href="#all-series">Цувралууд үзэх <span>↓</span></a>
+          </div>
+        </div>
+        <div className="series-feature-poster">
+          <img src={featured.poster} alt={`${featured.title} постер`} />
+        </div>
+        <div className="series-hero-bottom"><span>ТАНЫ ДУРТАЙ ЦУВРАЛУУД</span><span>KINOPLUS</span></div>
+      </section>
 
-  <div style={{
+      <section id="all-series" className="series-section">
+        <div className="series-topline"><span>ТАНЫ СОНИРХОЛД</span><i /></div>
+        <div className="series-heading">
+          <div>
+            <h2>Цувралын <em>сан</em></h2>
+            <p>Дуртай цувралаа сонгон, шинэ ертөнцөөр аялаарай.</p>
+          </div>
+          <span className="series-count">{filtered.length} ЦУВРАЛ</span>
+        </div>
 
-    position: "fixed",
+        <div className="series-categories" aria-label="Цувралын төрлөөр шүүх">
+          {categories.map((category) => (
+            <button
+              key={category.value}
+              className={`series-chip ${activeCategory === category.value ? "selected" : ""}`}
+              onClick={() => setActiveCategory(category.value)}
+            >
+              {category.label}
+            </button>
+          ))}
+        </div>
 
-    inset: 0,
+        {filtered.length === 0 ? (
+          <div className="series-empty">
+            <span>⌕</span>
+            <h3>Цуврал олдсонгүй</h3>
+            <p>Өөр нэр эсвэл ангиллаар хайгаад үзээрэй.</p>
+          </div>
+        ) : (
+          <div className="series-grid">
+            {filtered.map((item, index) => (
+              <article className="series-card" key={item.title}>
+                <button
+                  className="series-poster-button"
+                  onClick={() => { setFeatured(item); setSelectedSeries(item); }}
+                  aria-label={`${item.title} дэлгэрэнгүй`}
+                >
+                  <div className="series-poster">
+                    <img src={item.poster} alt={item.title} loading="lazy" />
+                    <span className="series-index">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="series-status">{item.status}</span>
+                    <span className="series-play">↗</span>
+                  </div>
+                </button>
+                <div className="series-card-info">
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.year} <i>·</i> {genreLabels[item.genre] || item.genre}</p>
+                    <small>{item.seasons} бүлэг</small>
+                  </div>
+                  <button className="series-more" onClick={() => setSelectedSeries(item)} aria-label={`${item.title} нээх`}>↗</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
-    background: "rgba(0,0,0,0.9)",
+      <footer className="series-footer">
+        <a href="/" className="series-logo">KINO<span>plus</span></a>
+        <p>© 2026 KINOplus. Бүх эрх хуулиар хамгаалагдсан.</p>
+        <a href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ДЭЭШ БУЦАХ ↑</a>
+      </footer>
 
-    display: "flex",
+      {selectedSeries && (
+        <div className="series-modal" onClick={() => setSelectedSeries(null)}>
+          <div className="series-modal-box" onClick={(event) => event.stopPropagation()}>
+            <button className="series-close" onClick={() => setSelectedSeries(null)} aria-label="Хаах">✕</button>
+            <div className="series-modal-head">
+              <img src={selectedSeries.poster} alt={selectedSeries.title} />
+              <div>
+                <span>KINOPLUS SERIES</span>
+                <h2>{selectedSeries.title}</h2>
+                <p>{selectedSeries.year} · {genreLabels[selectedSeries.genre] || selectedSeries.genre} · {selectedSeries.seasons} бүлэг</p>
+              </div>
+            </div>
+            <p className="series-modal-description">{selectedSeries.description}</p>
+            <div className="series-coming">Энэ цувралын ангиуд удахгүй нэмэгдэнэ.</div>
+          </div>
+        </div>
+      )}
 
-    alignItems: "center",
-
-    justifyContent: "center",
-
-    padding: "20px",
-
-    zIndex: 1000
-
-  }}>
-
-    <div style={{
-
-      background: "#171d2b",
-
-      border: "1px solid #C9A44C",
-
-      padding: "30px",
-
-      borderRadius: "18px",
-
-      maxWidth: "450px",
-
-      width: "100%",
-
-      textAlign: "center",
-
-      color: "white"
-
-    }}>
-
-      <img
-
-        src={selectedSeries.poster}
-
-        alt={selectedSeries.title}
-
-        style={{
-
-          width: "200px",
-
-          maxWidth: "100%",
-
-          borderRadius: "12px"
-
-        }}
-
-      />
-
-      <h2>{selectedSeries.title}</h2>
-
-      <p style={{ color: "#aaa" }}>
-
-        {selectedSeries.year} · {selectedSeries.genre}
-
-      </p>
-
-      <p style={{ color: "#ddd", lineHeight: "1.8" }}>
-
-        {selectedSeries.title} цувралын дэлгэрэнгүй мэдээлэл.
-
-      </p>
-
-      <button
-
-        onClick={() => setSelectedSeries(null)}
-
-        style={{
-
-          background: "#C9A44C",
-
-          color: "#080b14",
-
-          border: "none",
-
-          padding: "12px 30px",
-
-          borderRadius: "8px",
-
-          fontWeight: "bold",
-
-          cursor: "pointer"
-
-        }}
-
-      >
-
-        ✖️ Хаах
-
-      </button>
-
-    </div>
-
-  </div>
-
-)}
-</main>
-);
+      <style jsx global>{`
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: #080a10; color: #f7f5ef; font-family: Arial, Helvetica, sans-serif; }
+        button, input { font: inherit; }
+        .series-site { min-height: 100vh; overflow-x: clip; background: #080a10; }
+        .series-header { position: sticky; top: 0; z-index: 1000; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(12,15,24,.68); border-bottom: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
+        .series-logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
+        .series-logo span { color: #e6c36c; }
+        .series-nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 38px); }
+        .series-nav a { position: relative; color: #c5c5c9; text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s; }
+        .series-nav a:hover, .series-nav a.active { color: #f0d58d; }
+        .series-nav a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 2px; background: #d8b968; }
+        .series-search { display: flex; align-items: center; gap: 8px; width: 190px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.13); border-radius: 30px; background: rgba(255,255,255,.055); color: #d9bd70; }
+        .series-search > span { font-size: 23px; line-height: 16px; }
+        .series-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: white; background: transparent; font-size: 13px; }
+        .series-search input::placeholder { color: #8d9098; }
+        .series-hero { position: relative; isolation: isolate; min-height: 570px; display: flex; align-items: center; padding: 75px 9%; overflow: hidden; background: #090d18; }
+        .series-hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background-image: var(--series-bg); background-size: cover; background-position: center 30%; filter: blur(30px) brightness(.25) saturate(.65); transform: scale(1.12); opacity: .75; }
+        .series-hero-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #080a10 2%, rgba(8,10,16,.94) 35%, rgba(8,10,16,.55) 68%, rgba(8,10,16,.45)), linear-gradient(0deg, #080a10 0%, transparent 28%, rgba(8,10,16,.15) 100%); }
+        .series-hero-copy { position: relative; z-index: 2; width: 57%; max-width: 620px; }
+        .series-eyebrow { display: flex; align-items: center; gap: 10px; color: #d8b968; font-size: 10px; font-weight: 800; letter-spacing: 3px; }
+        .series-eyebrow i { width: 28px; height: 1px; background: #d8b968; }
+        .series-kicker { margin: 38px 0 8px; color: #d9c58e; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+        .series-hero h1 { margin: 0 0 18px; font-size: clamp(48px, 7vw, 82px); line-height: .98; letter-spacing: -3px; font-weight: 900; text-shadow: 0 8px 35px rgba(0,0,0,.3); }
+        .series-meta { display: flex; align-items: center; gap: 13px; color: #d6c99f; font-size: 13px; font-weight: 600; }
+        .series-meta b { width: 4px; height: 4px; border-radius: 50%; background: #b99a53; }
+        .series-description { max-width: 440px; margin: 22px 0 0; color: #c2c3c8; font-size: 15px; line-height: 1.85; }
+        .series-actions { display: flex; align-items: center; gap: 13px; margin-top: 30px; }
+        .series-primary, .series-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 25px; border-radius: 4px; font-size: 13px; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform .2s; }
+        .series-primary { border: 0; color: #17130a; background: linear-gradient(135deg, #f0d991, #c59b49); box-shadow: 0 8px 25px rgba(190,150,65,.18); }
+        .series-secondary { border: 1px solid rgba(255,255,255,.25); color: #f1eee6; background: rgba(255,255,255,.04); }
+        .series-primary:hover, .series-secondary:hover { transform: translateY(-3px); }
+        .series-feature-poster { position: absolute; top: 50%; right: 11%; width: min(28vw, 300px); height: 420px; transform: translateY(-48%) rotate(2deg); border: 1px solid rgba(236,210,145,.35); border-radius: 5px; box-shadow: 0 28px 75px rgba(0,0,0,.55); overflow: hidden; }
+        .series-feature-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .series-hero-bottom { position: absolute; right: 6%; bottom: 24px; left: 6%; display: flex; justify-content: space-between; color: rgba(222,205,160,.55); font-size: 9px; font-weight: 700; letter-spacing: 2px; }
+        .series-section { padding: 65px 6% 75px; }
+        .series-topline { display: flex; align-items: center; gap: 20px; color: #d8b968; font-size: 10px; font-weight: 800; letter-spacing: 3px; }
+        .series-topline i { height: 1px; flex: 1; background: linear-gradient(90deg, rgba(210,177,99,.35), transparent); }
+        .series-heading { display: flex; align-items: end; justify-content: space-between; margin: 13px 0 27px; }
+        .series-heading h2 { margin: 0; color: #f5f2eb; font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.5px; }
+        .series-heading h2 em { color: #d8b968; font-style: normal; }
+        .series-heading p { margin: 8px 0 0; color: #858994; font-size: 13px; }
+        .series-count { color: #c5a85e; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+        .series-categories { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 28px; }
+        .series-chip { padding: 9px 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; color: #aeb1b9; background: rgba(255,255,255,.025); font-size: 11px; cursor: pointer; transition: .2s; }
+        .series-chip:hover, .series-chip.selected { border-color: #c9a85e; color: #17130a; background: #d8b968; }
+        .series-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 19px; }
+        .series-card { min-width: 0; animation: seriesRise .45s ease both; }
+        @keyframes seriesRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .series-poster-button { display: block; width: 100%; padding: 0; border: 0; text-align: left; background: transparent; cursor: pointer; }
+        .series-poster { position: relative; overflow: hidden; aspect-ratio: 2 / 3; border: 1px solid rgba(255,255,255,.1); border-radius: 4px; background: #141925; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+        .series-poster::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(0deg, rgba(0,0,0,.7), transparent); pointer-events: none; }
+        .series-poster img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s, filter .45s; }
+        .series-card:hover .series-poster img { transform: scale(1.07); filter: brightness(.72); }
+        .series-index { position: absolute; z-index: 2; top: 10px; left: 10px; color: rgba(255,255,255,.85); font-size: 10px; font-weight: 800; text-shadow: 0 2px 6px #000; }
+        .series-status { position: absolute; z-index: 2; bottom: 11px; left: 10px; padding: 6px 8px; border: 1px solid rgba(232,205,140,.55); border-radius: 2px; color: #f1d99b; background: rgba(8,10,16,.75); font-size: 9px; font-weight: 700; }
+        .series-play { position: absolute; z-index: 3; top: 50%; left: 50%; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(240,217,155,.8); border-radius: 50%; color: #17130a; background: #e5c675; opacity: 0; transform: translate(-50%, -40%); transition: .25s; }
+        .series-card:hover .series-play { opacity: 1; transform: translate(-50%, -50%); }
+        .series-card-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 1px 0; }
+        .series-card-info h3 { overflow: hidden; margin: 0; color: #eeeae1; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+        .series-card-info p { margin: 7px 0 4px; color: #858994; font-size: 10px; }
+        .series-card-info p i { padding: 0 4px; color: #c5a85e; font-style: normal; }
+        .series-card-info small { color: #c5a85e; font-size: 10px; }
+        .series-more { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; color: #d7b968; background: transparent; cursor: pointer; }
+        .series-more:hover { color: #111; background: #d7b968; }
+        .series-empty { padding: 55px 15px; border: 1px solid rgba(255,255,255,.08); text-align: center; color: #999; }
+        .series-empty > span { color: #d8b968; font-size: 35px; }
+        .series-empty h3 { color: #eee; }
+        .series-empty p { font-size: 13px; }
+        .series-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px 6%; border-top: 1px solid rgba(255,255,255,.08); }
+        .series-footer .series-logo { font-size: 23px; }
+        .series-footer p { color: #707580; font-size: 11px; }
+        .series-footer > a:last-child { color: #c9ad6a; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-decoration: none; }
+        .series-modal { position: fixed; z-index: 1100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); }
+        .series-modal-box { position: relative; width: 100%; max-width: 720px; padding: 28px; border: 1px solid rgba(216,185,104,.35); border-radius: 7px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); }
+        .series-close { position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; color: white; background: #252b37; cursor: pointer; }
+        .series-modal-head { display: flex; align-items: center; gap: 20px; padding-right: 35px; }
+        .series-modal-head img { width: 95px; border-radius: 3px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
+        .series-modal-head span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
+        .series-modal-head h2 { margin: 8px 0; font-size: 27px; }
+        .series-modal-head p, .series-modal-description { color: #aeb3bd; font-size: 13px; line-height: 1.7; }
+        .series-coming { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
+        @media (max-width: 1050px) { .series-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .series-feature-poster { right: 7%; width: 28vw; height: 390px; } }
+        @media (max-width: 720px) {
+          .series-header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; }
+          .series-logo { font-size: 25px; }
+          .series-nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
+          .series-nav a { font-size: 11px; }
+          .series-search { width: 155px; margin-left: auto; padding: 8px 11px; }
+          .series-hero { min-height: 570px; align-items: flex-end; padding: 55px 23px 75px; }
+          .series-hero-shade { background: linear-gradient(0deg, #080a10 5%, rgba(8,10,16,.9) 43%, rgba(8,10,16,.2) 100%); }
+          .series-hero-copy { width: 100%; max-width: none; }
+          .series-kicker { margin-top: 175px; }
+          .series-hero h1 { font-size: clamp(43px, 12vw, 62px); letter-spacing: -2px; }
+          .series-description { font-size: 13px; }
+          .series-feature-poster { top: 25px; right: 24px; width: 125px; height: 185px; transform: rotate(3deg); }
+          .series-hero-bottom { bottom: 20px; }
+          .series-section { padding: 45px 18px 55px; }
+          .series-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 13px; }
+          .series-heading h2 { font-size: 32px; }
+          .series-categories { gap: 7px; }
+          .series-chip { padding: 8px 11px; font-size: 10px; }
+          .series-footer { flex-wrap: wrap; justify-content: center; text-align: center; }
+          .series-footer p { width: 100%; order: 3; }
+        }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+      `}</style>
+    </main>
+  );
 }
