@@ -1,221 +1,1480 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Movie = {
-title: string;
-year: string;
-genre: string;
-poster: string;
-videoId: string;
+  title: string;
+  year: string;
+  genre: string;
+  poster: string;
+  videoId: string;
+};
+
+const STORAGE_KEY = "kinoplus-movies";
+
+const GENRES = [
+  "Hollywood",
+  "Ази кино",
+  "Анимэ",
+  "Европ кино",
+  "Баримтат кино",
+  "Аймшгийн кино",
+  "Адал явдалт",
+  "Драм",
+  "Инээдмийн",
+  "Триллер",
+  "Хайр дурлал",
+  "Шинжлэх ухааны уран зөгнөлт",
+  "Хүүхэлдэйн кино",
+];
+
+const emptyForm = {
+  title: "",
+  year: "",
+  genre: "Hollywood",
+  poster: "",
+  videoId: "",
 };
 
 export default function AdminPage() {
-const [title, setTitle] = useState("");
-const [year, setYear] = useState("");
-const [genre, setGenre] = useState("Hollywood");
-const [poster, setPoster] = useState("");
-const [videoId, setVideoId] = useState("");
-const [movies, setMovies] = useState<Movie[]>([]);
-const [loaded, setLoaded] = useState(false);
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
+  const [filterGenre, setFilterGenre] = useState("Бүх ангилал");
+  const [activeTab, setActiveTab] = useState("overview");
+  const [notice, setNotice] = useState("");
 
-useEffect(() => {
-const saved = localStorage.getItem("kinoplus-movies");
-if (saved) {
-try {
-setMovies(JSON.parse(saved));
-} catch {
-setMovies([]);
-}
-}
-setLoaded(true);
-}, []);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setMovies(parsed);
+      }
+    } catch {
+      setNotice("Хадгалсан мэдээллийг уншихад алдаа гарлаа.");
+    } finally {
+      setLoaded(true);
+    }
+  }, []);
 
-useEffect(() => {
-if (loaded) {
-localStorage.setItem("kinoplus-movies", JSON.stringify(movies));
-}
-}, [movies, loaded]);
+  useEffect(() => {
+    if (loaded) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+    }
+  }, [movies, loaded]);
 
-function addMovie() {
-if (!title.trim() || !year.trim() || !poster.trim()) {
-alert("Киноны нэр, гарсан он, постерын URL-аа оруулна уу.");
-return;
-}
+  const filteredMovies = useMemo(() => {
+    const q = search.trim().toLowerCase();
 
-const newMovie: Movie = {
-  title: title.trim(),
-  year: year.trim(),
-  genre,
-  poster: poster.trim(),
-  videoId: videoId.trim(),
-};
+    return movies
+      .map((movie, index) => ({ movie, index }))
+      .filter(({ movie }) => {
+        const matchesSearch =
+          !q ||
+          movie.title.toLowerCase().includes(q) ||
+          movie.year.toLowerCase().includes(q) ||
+          movie.genre.toLowerCase().includes(q);
 
-setMovies((previous) => [...previous, newMovie]);
+        const matchesGenre =
+          filterGenre === "Бүх ангилал" || movie.genre === filterGenre;
 
-setTitle("");
-setYear("");
-setGenre("Hollywood");
-setPoster("");
-setVideoId("");
-}
+        return matchesSearch && matchesGenre;
+      });
+  }, [movies, search, filterGenre]);
 
-function deleteMovie(index: number) {
-if (!confirm("Энэ киног устгах уу?")) return;
-setMovies((previous) => previous.filter((_, i) => i !== index));
-}
+  const withVideo = movies.filter((movie) => movie.videoId.trim()).length;
+  const withoutVideo = movies.length - withVideo;
+  const genreCount = new Set(movies.map((movie) => movie.genre)).size;
 
-const inputStyle = {
-width: "100%",
-padding: "13px",
-marginBottom: "14px",
-borderRadius: "7px",
-border: "1px solid #39445b",
-background: "#080b14",
-color: "white",
-boxSizing: "border-box" as const,
-};
+  function updateForm(field: keyof typeof emptyForm, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
 
-return (
-<main style={{
-minHeight: "100vh",
-background: "#080b14",
-color: "white",
-padding: "35px",
-fontFamily: "Arial",
-}}>
-<h1 style={{ color: "#e8b84b" }}>KINOplus Admin</h1>
-<p>Киноны сан удирдах хэсэг</p>
+  function saveMovie() {
+    if (!form.title.trim() || !form.year.trim() || !form.poster.trim()) {
+      setNotice("Киноны нэр, гарсан он, постерын URL заавал оруулна уу.");
+      return;
+    }
 
-  <div style={{
-    maxWidth: "500px",
-    background: "#151b2a",
-    padding: "25px",
-    borderRadius: "15px",
-  }}>
-    <h2>Шинэ кино нэмэх</h2>
+    if (!/^https?:\/\//i.test(form.poster.trim())) {
+      setNotice("Постерын URL http:// эсвэл https:// гэж эхэлсэн байх ёстой.");
+      return;
+    }
 
-    <input
-      placeholder="Киноны нэр"
-      value={title}
-      onChange={(e) => setTitle(e.target.value)}
-      style={inputStyle}
-    />
+    const movie: Movie = {
+      title: form.title.trim(),
+      year: form.year.trim(),
+      genre: form.genre,
+      poster: form.poster.trim(),
+      videoId: form.videoId.trim(),
+    };
 
-    <input
-      placeholder="Гарсан он"
-      value={year}
-      onChange={(e) => setYear(e.target.value)}
-      style={inputStyle}
-    />
+    if (editingIndex !== null) {
+      setMovies((current) =>
+        current.map((item, index) =>
+          index === editingIndex ? movie : item
+        )
+      );
+      setNotice("Киноны мэдээлэл шинэчлэгдлээ.");
+    } else {
+      setMovies((current) => [...current, movie]);
+      setNotice("Шинэ кино амжилттай нэмэгдлээ.");
+    }
 
-    <select
-      value={genre}
-      onChange={(e) => setGenre(e.target.value)}
-      style={inputStyle}
-    >
-      <option>Hollywood</option>
-      <option>Ази кино</option>
-      <option>Анимэ</option>
-      <option>Европ кино</option>
-      <option>Баримтат кино</option>
-      <option>Аймшгийн кино</option>
-    </select>
+    setForm(emptyForm);
+    setEditingIndex(null);
+    setActiveTab("library");
+  }
 
-    <input
-      placeholder="Постер зургийн URL"
-      value={poster}
-      onChange={(e) => setPoster(e.target.value)}
-      style={inputStyle}
-    />
+  function editMovie(index: number) {
+    const movie = movies[index];
 
-    <input
-      placeholder="Bunny Stream Video ID"
-      value={videoId}
-      onChange={(e) => setVideoId(e.target.value)}
-      style={inputStyle}
-    />
+    setForm({
+      title: movie.title,
+      year: movie.year,
+      genre: movie.genre,
+      poster: movie.poster,
+      videoId: movie.videoId,
+    });
 
-    {poster && (
-      <img
-        src={poster}
-        alt="Киноны постерын урьдчилсан харагдац"
-        style={{
-          width: "120px",
-          borderRadius: "8px",
-          marginBottom: "15px",
-        }}
-      />
-    )}
+    setEditingIndex(index);
+    setActiveTab("add");
+    setNotice("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    <button
-      onClick={addMovie}
-      style={{
-        width: "100%",
-        padding: "14px",
-        background: "#e8b84b",
-        color: "#080b14",
-        border: "none",
-        borderRadius: "8px",
-        fontWeight: "bold",
-        cursor: "pointer",
-      }}
-    >
-      + Кино нэмэх
-    </button>
-  </div>
+  function deleteMovie(index: number) {
+    if (!window.confirm(`“${movies[index].title}” киног устгах уу?`)) {
+      return;
+    }
 
-  <h2 style={{ marginTop: "35px" }}>
-    Нэмсэн кино: {movies.length}
-  </h2>
+    setMovies((current) => current.filter((_, i) => i !== index));
 
-  <div style={{
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
-    gap: "18px",
-    maxWidth: "900px",
-  }}>
-    {movies.map((movie, index) => (
-      <div
-        key={`${movie.title}-${index}`}
-        style={{
-          background: "#151b2a",
-          padding: "12px",
-          borderRadius: "10px",
-        }}
-      >
-        <img
-          src={movie.poster}
-          alt={movie.title}
-          style={{
-            width: "100%",
-            height: "210px",
-            objectFit: "cover",
-            borderRadius: "7px",
-          }}
-        />
-<p><strong>{movie.title}</strong></p>
-        <p>{movie.year} — {movie.genre}</p>
-        <p style={{ fontSize: "12px", color: "#aaa" }}>
-          {movie.videoId ? "Видео ID бүртгэлтэй" : "Видео ID оруулаагүй"}
-        </p>
+    if (editingIndex === index) {
+      setEditingIndex(null);
+      setForm(emptyForm);
+    }
+
+    setNotice("Кино устгагдлаа.");
+  }
+
+  function cancelEdit() {
+    setEditingIndex(null);
+    setForm(emptyForm);
+    setNotice("");
+  }
+
+  return (
+    <main className="admin-shell">
+      <aside className="sidebar">
+        <a className="brand" href="/">
+          KINO<span>plus</span>
+          <small>УДИРДЛАГЫН ТӨВ</small>
+        </a>
+
+        <div className="side-label">ҮНДСЭН ЦЭС</div>
+
         <button
-          onClick={() => deleteMovie(index)}
-          style={{
-            width: "100%",
-            padding: "9px",
-            background: "#a83232",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
+          className={`side-link ${activeTab === "overview" ? "active" : ""}`}
+          onClick={() => setActiveTab("overview")}
+        >
+          <span>▦</span> Хяналтын самбар
+        </button>
+
+        <button
+          className={`side-link ${activeTab === "library" ? "active" : ""}`}
+          onClick={() => setActiveTab("library")}
+        >
+          <span>▤</span> Киноны сан <b>{movies.length}</b>
+        </button>
+
+        <button
+          className={`side-link ${activeTab === "add" ? "active" : ""}`}
+          onClick={() => {
+            setActiveTab("add");
+            setNotice("");
           }}
         >
-          Устгах
+          <span>＋</span> Кино нэмэх
         </button>
-      </div>
-    ))}
-  </div>
-</main>
-);
+
+        <div className="sidebar-bottom">
+          <div className="admin-profile">
+            <div className="avatar">K</div>
+            <div>
+              <strong>Админ</strong>
+              <small>KINOplus удирдлага</small>
+            </div>
+          </div>
+
+          <a href="/" className="back-site">
+            ↗ Сайт руу буцах
+          </a>
+        </div>
+      </aside>
+
+      <section className="admin-main">
+        <header className="topbar">
+          <div>
+            <span className="top-eyebrow">KINOPLUS / ADMIN</span>
+            <h1>
+              {activeTab === "overview"
+                ? "Хяналтын самбар"
+                : activeTab === "library"
+                  ? "Киноны сан"
+                  : editingIndex !== null
+                    ? "Кино засах"
+                    : "Шинэ кино нэмэх"}
+            </h1>
+          </div>
+
+          <div className="top-right">
+            <span className="live-dot" />
+            Систем ажиллаж байна
+            <a href="/" className="site-button">
+              Сайт үзэх ↗
+            </a>
+          </div>
+        </header>
+
+        {notice && (
+          <div className="notice" role="status">
+            {notice}
+            <button onClick={() => setNotice("")}>✕</button>
+          </div>
+        )}
+
+        {!loaded ? (
+          <div className="loading">Мэдээлэл уншиж байна...</div>
+        ) : (
+          <>
+            {activeTab === "overview" && (
+              <div className="content">
+                <div className="welcome">
+                  <div>
+                    <span className="gold-kicker">ТАВТАЙ МОРИЛ</span>
+                    <h2>
+                      Таны кино ертөнц,
+                      <br />
+                      <em>нэг дороос.</em>
+                    </h2>
+                    <p>
+                      KINOplus контентоо эндээс хялбар удирдаарай.
+                    </p>
+                  </div>
+                  <div className="welcome-mark">
+                    K<span>+</span>
+                  </div>
+                </div>
+
+                <div className="stats-grid">
+                  <article className="stat-card">
+                    <span className="stat-icon">▤</span>
+                    <small>НИЙТ КИНО</small>
+                    <strong>{movies.length}</strong>
+                    <p>Киноны санд бүртгэлтэй</p>
+                  </article>
+
+                  <article className="stat-card">
+                    <span className="stat-icon">▶</span>
+                    <small>ВИДЕО ID-ТАЙ</small>
+                    <strong>{withVideo}</strong>
+                    <p>Видео холбоос бүртгэсэн</p>
+                  </article>
+
+                  <article className="stat-card">
+                    <span className="stat-icon">◷</span>
+                    <small>ВИДЕО ДУТУУ</small>
+                    <strong>{withoutVideo}</strong>
+                    <p>Видео ID оруулах шаардлагатай</p>
+                  </article>
+
+                  <article className="stat-card">
+                    <span className="stat-icon">◇</span>
+                    <small>АНГИЛАЛ</small>
+                    <strong>{genreCount}</strong>
+                    <p>Ашиглаж буй төрөл</p>
+                  </article>
+                </div>
+
+                <div className="section-head">
+                  <div>
+                    <span className="gold-kicker">СҮҮЛИЙН БҮРТГЭЛ</span>
+                    <h2>Сүүлд нэмэгдсэн кинонууд</h2>
+                  </div>
+
+                  <button
+                    className="text-button"
+                    onClick={() => setActiveTab("library")}
+                  >
+                    Бүгдийг харах →
+                  </button>
+                </div>
+
+                {movies.length === 0 ? (
+                  <div className="empty-state">
+                    <div>＋</div>
+                    <h3>Киноны сан одоогоор хоосон байна</h3>
+                    <p>
+                      Эхний киногоо нэмээд KINOplus сангаа бүрдүүлээрэй.
+                    </p>
+                    <button
+                      className="gold-button"
+                      onClick={() => setActiveTab("add")}
+                    >
+                      ＋ Кино нэмэх
+                    </button>
+                  </div>
+                ) : (
+                  <div className="recent-list">
+                    {movies.slice(-4).reverse().map((movie, i) => (
+                      <div className="recent-row" key={`${movie.title}-${i}`}>
+                        <img src={movie.poster} alt={movie.title} />
+                        <div className="recent-info">
+                          <strong>{movie.title}</strong>
+                          <small>
+                            {movie.year} · {movie.genre}
+                          </small>
+                        </div>
+                        <span
+                          className={`status ${
+                            movie.videoId ? "ok" : "missing"
+                          }`}
+                        >
+                          {movie.videoId ? "Видео бэлэн" : "Видео дутуу"}
+                        </span>
+                        <button
+                          className="icon-button"
+                          onClick={() => editMovie(movies.length - 1 - i)}
+                          aria-label="Засах"
+                        >
+                          ✎
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+               {activeTab === "add" && (
+              <div className="content form-content">
+                <div className="section-head">
+                  <div>
+                    <span className="gold-kicker">КОНТЕНТ УДИРДЛАГА</span>
+                    <h2>
+                      {editingIndex !== null
+                        ? "Киноны мэдээлэл засах"
+                        : "Киноны санд шинэ бүтээл нэмэх"}
+                    </h2>
+                    <p>Шаардлагатай мэдээллийг бөглөж хадгална уу.</p>
+                  </div>
+                </div>
+
+                <div className="form-layout">
+                  <section className="panel">
+                    <h3>Үндсэн мэдээлэл</h3>
+
+                    <label>
+                      Киноны нэр
+                      <input
+                        value={form.title}
+                        onChange={(e) => updateForm("title", e.target.value)}
+                        placeholder="Жишээ: Interstellar"
+                      />
+                    </label>
+
+                    <div className="two-fields">
+                      <label>
+                        Гарсан он
+                        <input
+                          value={form.year}
+                          onChange={(e) => updateForm("year", e.target.value)}
+                          placeholder="2024"
+                          inputMode="numeric"
+                        />
+                      </label>
+
+                      <label>
+                        Киноны ангилал
+                        <select
+                          value={form.genre}
+                          onChange={(e) => updateForm("genre", e.target.value)}
+                        >
+                          {GENRES.map((genre) => (
+                            <option key={genre} value={genre}>
+                              {genre}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+
+                    <label>
+                      Постер зургийн URL
+                      <input
+                        value={form.poster}
+                        onChange={(e) => updateForm("poster", e.target.value)}
+                        placeholder="https://..."
+                      />
+                    </label>
+
+                    <label>
+                      Bunny Stream Video ID
+                      <input
+                        value={form.videoId}
+                        onChange={(e) => updateForm("videoId", e.target.value)}
+                        placeholder="Видео ID оруулна уу"
+                      />
+                    </label>
+
+                    <p className="hint">
+                      Видео ID байхгүй бол хоосон үлдээж болно.
+                    </p>
+
+                    <div className="form-actions">
+                      <button className="gold-button" onClick={saveMovie}>
+                        {editingIndex !== null
+                          ? "Өөрчлөлт хадгалах"
+                          : "＋ Кино нэмэх"}
+                      </button>
+
+                      {editingIndex !== null && (
+                        <button
+                          className="ghost-button"
+                          onClick={cancelEdit}
+                        >
+                          Болих
+                        </button>
+                      )}
+                    </div>
+                  </section>
+
+                  <section className="panel preview-panel">
+                    <h3>Постерын харагдац</h3>
+
+                    <div className="poster-preview">
+                      {form.poster ? (
+                        <img
+                          src={form.poster}
+                          alt="Постерын урьдчилсан харагдац"
+                        />
+                      ) : (
+                        <div className="poster-placeholder">
+                          ▧
+                          <span>Постерын URL оруулна уу</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <h4>{form.title || "Киноны нэр"}</h4>
+                    <p>
+                      {form.year || "Он"} · {form.genre}
+                    </p>
+                  </section>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "library" && (
+              <div className="content">
+                <div className="section-head">
+                  <div>
+                    <span className="gold-kicker">БҮХ КОНТЕНТ</span>
+                    <h2>Киноны сан</h2>
+                    <p>Нэмсэн кинонуудаа хайж, засаж эсвэл устгана уу.</p>
+                  </div>
+
+                  <button
+                    className="gold-button"
+                    onClick={() => {
+                      cancelEdit();
+                      setActiveTab("add");
+                    }}
+                  >
+                    ＋ Кино нэмэх
+                  </button>
+                </div>
+
+                <div className="toolbar">
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Киноны нэр, он, ангиллаар хайх..."
+                  />
+
+                  <select
+                    value={filterGenre}
+                    onChange={(e) => setFilterGenre(e.target.value)}
+                  >
+                    <option value="Бүх ангилал">Бүх ангилал</option>
+                    {GENRES.map((genre) => (
+                      <option key={genre} value={genre}>
+                        {genre}
+                      </option>
+                    ))}
+                  </select>
+
+                  <span>
+                    {filteredMovies.length} / {movies.length}
+                  </span>
+                </div>
+
+                {filteredMovies.length === 0 ? (
+                  <div className="empty-state">
+                    <div>⌕</div>
+                    <h3>Кино олдсонгүй</h3>
+                    <p>Хайлтын үг эсвэл ангиллаа өөрчилж үзээрэй.</p>
+                  </div>
+                ) : (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>КИНО</th>
+                          <th>ОН</th>
+                          <th>АНГИЛАЛ</th>
+                          <th>ВИДЕО</th>
+                          <th>ҮЙЛДЭЛ</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {filteredMovies.map(({ movie, index }) => (
+                          <tr key={`${movie.title}-${index}`}>
+                            <td>
+                              <div className="movie-cell">
+                                <img src={movie.poster} alt={movie.title} />
+                                <strong>{movie.title}</strong>
+                              </div>
+                            </td>
+
+                            <td>{movie.year}</td>
+
+                            <td>
+                              <span className="genre-tag">
+                                {movie.genre}
+                              </span>
+                            </td>
+
+                            <td>
+                              <span
+                                className={`status ${
+                                  movie.videoId ? "ok" : "missing"
+                                }`}
+                              >
+                                {movie.videoId ? "Бэлэн" : "Дутуу"}
+                              </span>
+                            </td>
+
+                            <td>
+                              <div className="row-actions">
+                                <button
+                                  className="edit-button"
+                                  onClick={() => editMovie(index)}
+                                >
+                                  Засах
+                                </button>
+
+                                <button
+                                  className="delete-button"
+                                  onClick={() => deleteMovie(index)}
+                                >
+                                  Устгах
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+              </>
+        )}
+
+        <footer className="admin-footer">
+          © 2026 KINOplus · Админ удирдлагын систем
+        </footer>
+      </section>
+
+      <style jsx global>{`
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          background: #080a10;
+          color: #f4f1e9;
+          font-family: Arial, sans-serif;
+        }
+
+        .admin-shell {
+          min-height: 100vh;
+          background: #080a10;
+        }
+
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 250px;
+          height: 100vh;
+          padding: 30px 18px;
+          border-right: 1px solid rgba(255,255,255,.08);
+          background: rgba(13,17,26,.96);
+          backdrop-filter: blur(20px);
+          z-index: 20;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .brand {
+          display: block;
+          padding: 0 13px 35px;
+          color: #fff;
+          font-size: 31px;
+          font-weight: 900;
+          font-style: italic;
+          letter-spacing: -1.7px;
+          text-decoration: none;
+        }
+
+        .brand span {
+          color: #dfbd70;
+        }
+
+        .brand small {
+          display: block;
+          margin-top: 5px;
+          color: #737987;
+          font-size: 9px;
+          font-style: normal;
+          letter-spacing: 2.3px;
+        }
+
+        .side-label {
+          padding: 0 13px 12px;
+          color: #686f7d;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 2px;
+        }
+
+        .side-link {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          margin: 3px 0;
+          padding: 13px;
+          border: 1px solid transparent;
+          border-radius: 7px;
+          color: #a9afba;
+          background: transparent;
+          text-align: left;
+          font-size: 12px;
+          cursor: pointer;
+          transition: .2s;
+        }
+
+        .side-link > span {
+          width: 19px;
+          color: #c9aa65;
+          font-size: 17px;
+          text-align: center;
+        }
+
+        .side-link b {
+          margin-left: auto;
+          color: #cdb16f;
+          font-size: 10px;
+        }
+
+        .side-link:hover,
+        .side-link.active {
+          border-color: rgba(211,178,105,.16);
+          color: #f2d997;
+          background: linear-gradient(
+            90deg,
+            rgba(207,174,100,.14),
+            rgba(207,174,100,.035)
+          );
+        }
+
+        .sidebar-bottom {
+          margin-top: auto;
+        }
+
+        .admin-profile {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 17px 10px;
+          border-top: 1px solid rgba(255,255,255,.08);
+        }
+
+        .avatar {
+          display: grid;
+          width: 35px;
+          height: 35px;
+          place-items: center;
+          border: 1px solid rgba(223,189,112,.4);
+          border-radius: 50%;
+          color: #e4c77f;
+          background: rgba(223,189,112,.1);
+          font-weight: 800;
+        }
+
+        .admin-profile strong,
+        .admin-profile small {
+          display: block;
+        }
+
+        .admin-profile strong {
+          font-size: 11px;
+        }
+
+        .admin-profile small {
+          margin-top: 4px;
+          color: #777e8b;
+          font-size: 9px;
+        }
+
+        .back-site {
+          display: block;
+          padding: 12px;
+          color: #b9a06a;
+          text-decoration: none;
+          font-size: 11px;
+        }
+
+        .admin-main {
+          min-height: 100vh;
+          margin-left: 250px;
+        }
+
+        .topbar {
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          padding: 22px 4.5%;
+          border-bottom: 1px solid rgba(255,255,255,.08);
+          background: rgba(8,10,16,.76);
+          backdrop-filter: blur(20px);
+        }
+
+        .top-eyebrow,
+        .gold-kicker {
+          color: #c6a65e;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 2.4px;
+        }
+
+        .topbar h1 {
+          margin: 7px 0 0;
+          font-size: 23px;
+          letter-spacing: -.5px;
+        }
+
+        .top-right {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          color: #8f978f;
+          font-size: 10px;
+        }
+
+        .live-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #6dc58b;
+          box-shadow: 0 0 12px #6dc58b;
+        }
+
+        .site-button {
+          margin-left: 15px;
+          padding: 10px 14px;
+          border: 1px solid rgba(218,188,117,.3);
+          border-radius: 5px;
+          color: #e3c77f;
+          text-decoration: none;
+        }
+
+        .content {
+          max-width: 1450px;
+          margin: auto;
+          padding: 34px 4.5% 55px;
+        }
+
+        .welcome {
+          position: relative;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          min-height: 220px;
+          padding: 35px 5%;
+          overflow: hidden;
+          border: 1px solid rgba(220,190,120,.2);
+          border-radius: 12px;
+          background: linear-gradient(
+            110deg,
+            rgba(28,33,46,.96),
+            rgba(18,22,32,.8)
+          );
+          box-shadow: 0 20px 60px rgba(0,0,0,.16);
+        }
+
+        .welcome h2 {
+          margin: 12px 0 8px;
+          font-size: clamp(28px,4vw,43px);
+          line-height: 1.1;
+          letter-spacing: -1.5px;
+        }
+
+        .welcome h2 em {
+          color: #dfc27d;
+          font-style: normal;
+        }
+
+        .welcome p,
+        .section-head p {
+          margin: 0;
+          color: #9298a4;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .welcome-mark {
+          padding-right: 7%;
+          color: rgba(224,194,125,.12);
+          font-size: 130px;
+          font-weight: 900;
+          font-style: italic;
+          letter-spacing: -15px;
+        }
+
+        .welcome-mark span {
+          color: rgba(224,194,125,.4);
+        }
+
+        .stats-grid {
+          display: grid;
+          grid-template-columns: repeat(4,minmax(0,1fr));
+          gap: 15px;
+          margin: 23px 0 43px;
+        }
+
+        .stat-card {
+          position: relative;
+          padding: 21px;
+          border: 1px solid rgba(255,255,255,.08);
+          border-radius: 9px;
+          background: linear-gradient(
+            145deg,
+            rgba(25,31,44,.9),
+            rgba(15,19,29,.9)
+          );
+        }
+
+        .stat-icon {
+          position: absolute;
+          top: 17px;
+          right: 18px;
+          color: #d2b46d;
+          font-size: 19px;
+        }
+
+        .stat-card small {
+          color: #89909d;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 1.4px;
+        }
+
+        .stat-card strong {
+          display: block;
+          margin: 13px 0 5px;
+          color: #f2dfad;
+          font-size: 34px;
+          font-weight: 600;
+        }
+
+        .stat-card p {
+          margin: 0;
+          color: #737b89;
+          font-size: 10px;
+        }
+
+        .section-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+          margin-bottom: 20px;
+        }
+
+        .section-head h2 {
+          margin: 7px 0 6px;
+          font-size: 23px;
+          letter-spacing: -.5px;
+        }
+
+        .text-button {
+          border: 0;
+          color: #d9bb72;
+          background: none;
+          font-size: 11px;
+          cursor: pointer;
+        }
+
+        .recent-list,
+        .panel,
+        .table-wrap {
+          border: 1px solid rgba(255,255,255,.08);
+          border-radius: 9px;
+          background: rgba(18,23,34,.8);
+        }
+
+        .recent-row {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          padding: 12px 17px;
+          border-bottom: 1px solid rgba(255,255,255,.055);
+        }
+
+        .recent-row:last-child {
+          border: 0;
+        }
+
+        .recent-row img {
+          width: 39px;
+          height: 53px;
+          object-fit: cover;
+          border-radius: 4px;
+          background: #242a37;
+        }
+
+        .recent-info {
+          flex: 1;
+        }
+
+        .recent-info strong,
+        .recent-info small {
+          display: block;
+        }
+
+        .recent-info strong {
+          font-size: 12px;
+        }
+
+        .recent-info small {
+          margin-top: 5px;
+          color: #818896;
+          font-size: 10px;
+        }
+
+        .status {
+          display: inline-flex;
+          padding: 5px 8px;
+          border-radius: 4px;
+          font-size: 9px;
+          font-weight: 700;
+        }
+
+        .status.ok {
+          color: #8bd4a2;
+          background: rgba(87,180,117,.1);
+        }
+
+        .status.missing {
+          color: #e5b879;
+          background: rgba(214,156,75,.1);
+        }
+
+        .icon-button {
+          width: 30px;
+          height: 30px;
+          border: 1px solid rgba(255,255,255,.1);
+          border-radius: 5px;
+          color: #d7bb77;
+          background: transparent;
+          cursor: pointer;
+        }
+
+        .empty-state {
+          padding: 55px 20px;
+          border: 1px dashed rgba(220,190,120,.2);
+          border-radius: 9px;
+          text-align: center;
+          background: rgba(255,255,255,.015);
+        }
+
+        .empty-state > div {
+          color: #d5b66e;
+          font-size: 34px;
+        }
+
+        .empty-state h3 {
+          margin: 12px 0 7px;
+          font-size: 15px;
+        }
+
+        .empty-state p {
+          margin: 0 0 18px;
+          color: #838b99;
+          font-size: 11px;
+        }
+
+        .gold-button {
+          padding: 12px 17px;
+          border: 0;
+          border-radius: 5px;
+          color: #17140d;
+          background: linear-gradient(135deg,#f0d994,#c49b4c);
+          font-size: 11px;
+          font-weight: 800;
+          cursor: pointer;
+          box-shadow: 0 5px 20px rgba(196,155,76,.12);
+        }
+
+        .gold-button:hover {
+          filter: brightness(1.08);
+        }
+
+        .form-layout {
+          display: grid;
+          grid-template-columns: minmax(0,1.5fr) minmax(230px,.7fr);
+          gap: 18px;
+          align-items: start;
+        }
+
+        .panel {
+          padding: 24px;
+        }
+
+        .panel h3 {
+          margin: 0 0 23px;
+          font-size: 15px;
+        }
+
+        .panel label {
+          display: block;
+          margin-bottom: 17px;
+          color: #b8bfca;
+          font-size: 10px;
+          font-weight: 700;
+        }
+
+        .panel input,
+        .panel select,
+        .toolbar input,
+        .toolbar select {
+          display: block;
+          width: 100%;
+          margin-top: 8px;
+          padding: 13px 14px;
+          border: 1px solid #30394a;
+          border-radius: 5px;
+          outline: none;
+          color: #f2f1ed;
+          background: #0b101a;
+          font-size: 11px;
+        }
+
+        .panel input:focus,
+        .panel select:focus,
+        .toolbar input:focus,
+        .toolbar select:focus {
+          border-color: #c5a55e;
+          box-shadow: 0 0 0 3px rgba(197,165,94,.08);
+        }
+
+        .panel input::placeholder,
+        .toolbar input::placeholder {
+          color: #666e7c;
+        }
+
+        .panel select option,
+        .toolbar select option {
+          background: #111827;
+        }
+
+        .two-fields {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 13px;
+        }
+
+        .hint {
+          margin: -4px 0 18px;
+          color: #777f8e;
+          font-size: 10px;
+        }
+
+        .form-actions {
+          display: flex;
+          gap: 10px;
+        }
+
+        .ghost-button {
+          padding: 11px 17px;
+          border: 1px solid rgba(255,255,255,.15);
+          border-radius: 5px;
+          color: #c4c8cf;
+          background: transparent;
+          font-size: 11px;
+          cursor: pointer;
+        }
+
+        .poster-preview {
+          display: grid;
+          min-height: 270px;
+          place-items: center;
+          overflow: hidden;
+          border: 1px dashed rgba(255,255,255,.13);
+          border-radius: 6px;
+          background: #0b101a;
+        }
+
+        .poster-preview img {
+          width: 100%;
+          max-height: 330px;
+          object-fit: contain;
+        }
+
+        .poster-placeholder {
+          display: grid;
+          gap: 9px;
+          place-items: center;
+          color: #606978;
+          font-size: 32px;
+        }
+
+        .poster-placeholder span {
+          font-size: 10px;
+        }
+
+        .preview-panel h4 {
+          margin: 15px 0 6px;
+          font-size: 14px;
+        }
+
+        .preview-panel > p {
+          margin: 0 0 12px;
+          color: #89909b;
+          font-size: 10px;
+        }
+
+        .toolbar {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin: 20px 0 15px;
+        }
+
+        .toolbar input {
+          flex: 1;
+          margin: 0;
+        }
+
+        .toolbar select {
+          width: 190px;
+          margin: 0;
+        }
+
+        .toolbar > span {
+          color: #858c98;
+          font-size: 10px;
+          white-space: nowrap;
+        }
+
+        .table-wrap {
+          overflow-x: auto;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          min-width: 650px;
+        }
+
+        th {
+          padding: 15px;
+          text-align: left;
+          color: #7e8795;
+          font-size: 9px;
+          letter-spacing: 1.2px;
+          font-weight: 800;
+          background: rgba(255,255,255,.02);
+        }
+
+        td {
+          padding: 12px 15px;
+          border-top: 1px solid rgba(255,255,255,.06);
+          color: #b9bfca;
+          font-size: 11px;
+        }
+
+        .movie-cell {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+        }
+
+        .movie-cell img {
+          width: 35px;
+          height: 47px;
+          object-fit: cover;
+          border-radius: 3px;
+        }
+
+        .movie-cell strong {
+          color: #f0eee8;
+          font-size: 11px;
+        }
+
+        .genre-tag {
+          padding: 5px 8px;
+          border: 1px solid rgba(215,185,112,.17);
+          border-radius: 4px;
+          color: #d5bb7d;
+          background: rgba(215,185,112,.06);
+          font-size: 9px;
+        }
+
+        .row-actions {
+          display: flex;
+          gap: 7px;
+        }
+
+        .edit-button,
+        .delete-button {
+          padding: 7px 10px;
+          border: 1px solid rgba(255,255,255,.12);
+          border-radius: 4px;
+          color: #d6bd7d;
+          background: transparent;
+          font-size: 9px;
+          cursor: pointer;
+        }
+
+        .delete-button {
+          border-color: rgba(220,100,100,.2);
+          color: #e38c8c;
+        }
+
+        .notice {
+          position: relative;
+          margin: 18px 4.5% 0;
+          padding: 12px 40px 12px 15px;
+          border: 1px solid rgba(218,188,117,.25);
+          border-radius: 6px;
+          color: #e6ce91;
+          background: rgba(210,175,95,.08);
+          font-size: 11px;
+        }
+
+        .notice button {
+          position: absolute;
+          right: 12px;
+          top: 8px;
+          border: 0;
+          color: #d6c28e;
+          background: none;
+          cursor: pointer;
+        }
+
+        .loading {
+          padding: 60px;
+          text-align: center;
+          color: #a8aeba;
+          font-size: 12px;
+        }
+
+        .admin-footer {
+          padding: 20px 4.5%;
+          border-top: 1px solid rgba(255,255,255,.07);
+          color: #646c79;
+          font-size: 9px;
+          text-align: center;
+        }
+
+        @media (max-width: 1000px) {
+          .sidebar {
+            width: 210px;
+          }
+
+          .admin-main {
+            margin-left: 210px;
+          }
+
+          .stats-grid {
+            grid-template-columns: repeat(2,1fr);
+          }
+
+          .form-layout {
+            grid-template-columns: 1fr;
+          }
+
+          .preview-panel {
+            max-width: 400px;
+          }
+        }
+
+        @media (max-width: 650px) {
+          .sidebar {
+            position: relative;
+            width: 100%;
+            height: auto;
+            padding: 15px;
+            display: block;
+            border-right: 0;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+          }
+
+          .brand {
+            padding: 0 5px 14px;
+            font-size: 26px;
+          }
+
+          .brand small {
+            display: inline;
+            margin-left: 10px;
+          }
+
+          .side-label,
+          .sidebar-bottom {
+            display: none;
+          }
+
+          .side-link {
+            display: inline-flex;
+            width: auto;
+            margin: 0 3px 0 0;
+            padding: 9px 10px;
+            font-size: 10px;
+          }
+
+          .side-link > span {
+            display: none;
+          }
+
+          .admin-main {
+            margin-left: 0;
+          }
+
+          .topbar {
+            position: relative;
+            align-items: flex-start;
+            padding: 18px;
+          }
+
+          .topbar h1 {
+            font-size: 19px;
+          }
+
+          .top-right {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            font-size: 9px;
+          }
+
+          .site-button {
+            margin-left: 0;
+            padding: 8px;
+          }
+
+          .content {
+            padding: 22px 15px 40px;
+          }
+
+          .welcome {
+            min-height: 185px;
+            padding: 24px;
+          }
+
+          .welcome-mark {
+            padding: 0;
+            font-size: 75px;
+          }
+
+          .stats-grid {
+            gap: 9px;
+            margin: 15px 0 32px;
+          }
+
+          .stat-card {
+            padding: 15px;
+          }
+
+          .stat-card strong {
+            font-size: 27px;
+          }
+
+          .stat-card p {
+            font-size: 9px;
+          }
+
+          .section-head {
+            align-items: flex-start;
+          }
+
+          .section-head h2 {
+            font-size: 19px;
+          }
+
+          .two-fields {
+            grid-template-columns: 1fr;
+          }
+
+          .toolbar {
+            flex-wrap: wrap;
+          }
+
+          .toolbar input {
+            flex-basis: 100%;
+          }
+
+          .toolbar select {
+            flex: 1;
+            width: auto;
+          }
+
+          .recent-row {
+            gap: 9px;
+            padding: 10px;
+          }
+
+          .recent-row .status {
+            display: none;
+          }
+
+          .form-content .section-head {
+            display: block;
+          }
+
+          .panel {
+            padding: 17px;
+          }
+
+          .admin-footer {
+            padding: 18px 10px;
+          }
+        }
+      `}</style>
+    </main>
+  );
 }
