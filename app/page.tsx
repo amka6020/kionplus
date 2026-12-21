@@ -218,16 +218,7 @@ export default function Home() {
         body { margin: 0; background: #080a10; color: #f7f5ef; font-family: Arial, Helvetica, sans-serif; }
         button, input { font: inherit; }
         .site { min-height: 100vh; overflow: hidden; background: #080a10; }
-        .header {
-  position: sticky !important;
-  top: 0 !important;
-  left: 0;
-  width: 100%;
-  z-index: 9999 !important;
-  background: rgba(5, 7, 15, 0.95) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(7,9,15,.91); border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(20px); }
+        : center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(7,9,15,.91); border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(20px); }
         .logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
         .logo span { color: #e6c36c; }
         .nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 38px); }
