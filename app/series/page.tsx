@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Series = {
   title: string;
@@ -10,8 +10,10 @@ type Series = {
   poster: string;
   description: string;
   status: string;
+ mongolianAudio?: boolean;
+mongolianSubtitle?: boolean;
 };
-
+const SERIES_STORAGE_KEY = "kinoplus-series";
 const seriesList: Series[] = [
   {
     title: "Breaking Bad",
@@ -108,13 +110,35 @@ const genreLabels: Record<string, string> = {
 
 export default function SeriesPage() {
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("Бүгд");
-  const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
-  const [featured, setFeatured] = useState(seriesList[1]);
+const [activeCategory, setActiveCategory] = useState("Бүгд");
+const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
+const [series, setSeries] = useState<Series[]>(seriesList);
+const [featured, setFeatured] = useState<Series>(seriesList[1]);
 
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem(SERIES_STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        setSeries(parsed);
+        setFeatured(parsed[0]);
+      }
+    }
+  } catch (error) {
+    console.error("Цуврал уншихад алдаа гарлаа:", error);
+  }
+}, []);
+useEffect(() => {
+  if (series.length > 0 && !series.some((item) => item.title === featured.title)) {
+    setFeatured(series[0]);
+  }
+}, [series, featured.title]);
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return seriesList.filter((item) => {
+  return series.filter((item) => {
       const matchesSearch =
         item.title.toLowerCase().includes(term) ||
         (genreLabels[item.genre] || item.genre).toLowerCase().includes(term) ||
@@ -123,7 +147,7 @@ export default function SeriesPage() {
         activeCategory === "Бүгд" || item.genre === activeCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [search, activeCategory]);
+ }, [search, activeCategory, series]);
 
   return (
     <main className="series-site">

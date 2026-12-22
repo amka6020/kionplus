@@ -11,7 +11,110 @@ type Movie = {
   mongolianAudio?: boolean;
   mongolianSubtitle?: boolean;
 };
+type Series = {
+  title: string;
+  year: number;
+  genre: string;
+  seasons: number;
+  poster: string;
+  description: string;
+  status: string;
+  mongolianAudio: boolean;
+  mongolianSubtitle: boolean;
+};
 
+const SERIES_STORAGE_KEY = "kinoplus-series";
+
+const DEFAULT_SERIES: Series[] = [
+  {
+    title: "Breaking Bad",
+    year: 2008,
+    genre: "Crime",
+    seasons: 5,
+    poster: "https://image.tmdb.org/t/p/w500/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg",
+    description: "Энгийн амьдралтай химийн багшийн амьдрал гэнэтийн сонголтуудаар хэрхэн өөрчлөгдөх тухай хүчтэй драм.",
+    status: "Дууссан",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "Stranger Things",
+    year: 2016,
+    genre: "Sci-Fi",
+    seasons: 5,
+    poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfgn8FAKuyh4z.jpg",
+    description: "Нууцлаг үйл явдал, ер бусын хүч болон нөхөрлөлийн тухай өрнөл ихтэй адал явдал.",
+    status: "Үргэлжилж буй",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "Game of Thrones",
+    year: 2011,
+    genre: "Fantasy",
+    seasons: 8,
+    poster: "https://image.tmdb.org/t/p/w500/1XS1o8b5?x",
+    description: "Эрх мэдэл, хаан ширээний төлөөх тэмцэл, нууц болон домгийн ертөнцийн тухай туульс.",
+    status: "Дууссан",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "Wednesday",
+    year: 2022,
+    genre: "Mystery",
+    seasons: 2,
+    poster: "https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+    description: "Өвөрмөц зан араншинтай Уэнсдей шинэ сургуульдаа нууцлаг хэргүүдийн учрыг тайлна.",
+    status: "Үргэлжилж буй",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "The Last of Us",
+    year: 2023,
+    genre: "Drama",
+    seasons: 2,
+    poster: "https://image.tmdb.org/t/p/w500/dmo6TYuuJgaYinXBPjrgG9mB5od.jpg",
+    description: "Хүнд хэцүү ертөнцөөр аялж буй хоёр хүний амьд үлдэх тэмцэл, итгэл найдварын тухай.",
+    status: "Үргэлжилж буй",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "Squid Game",
+    year: 2021,
+    genre: "Thriller",
+    seasons: 3,
+    poster: "https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg",
+    description: "Их хэмжээний шагналын төлөө өрсөлдөх хүмүүсийн сэтгэлзүйн сорилт, нууцлаг тоглоом.",
+    status: "Дууссан",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "Sherlock",
+    year: 2010,
+    genre: "Crime",
+    seasons: 4,
+    poster: "https://image.tmdb.org/t/p/w500/7WTsnHkbA0FaG6R9twfFde0I9hl.jpg",
+    description: "Лондонд өрнөх оньсого мэт хэргүүдийг Шерлок Холмс өөрийн хурц ухаанаар тайлна.",
+    status: "Дууссан",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+  {
+    title: "The Witcher",
+    year: 2019,
+    genre: "Fantasy",
+    seasons: 4,
+    poster: "https://image.tmdb.org/t/p/w500/7vja8xIBY7O5G2fYbZ3p7K7mJ8h.jpg",
+    description: "Мангастай тэмцэгч Геральтын хувь тавилан, ид шид болон аюулт ертөнцийн тухай.",
+    status: "Үргэлжилж буй",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  },
+];
 const STORAGE_KEY = "kinoplus-movies";
 
 const GENRES = [
@@ -47,6 +150,21 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [filterGenre, setFilterGenre] = useState("Бүх ангилал");
   const [activeTab, setActiveTab] = useState("overview");
+  const [series, setSeries] = useState<Series[]>([]);
+const [seriesLoaded, setSeriesLoaded] = useState(false);
+const [editingSeriesIndex, setEditingSeriesIndex] = useState<number | null>(null);
+
+const [seriesForm, setSeriesForm] = useState<Series>({
+  title: "",
+  year: new Date().getFullYear(),
+  genre: "Drama",
+  seasons: 1,
+  poster: "",
+  description: "",
+  status: "Үргэлжилж буй",
+  mongolianAudio: false,
+  mongolianSubtitle: false,
+});
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -62,13 +180,78 @@ export default function AdminPage() {
       setLoaded(true);
     }
   }, []);
+useEffect(() => {
+  try {
+    const savedSeries = localStorage.getItem(SERIES_STORAGE_KEY);
 
+    if (savedSeries) {
+      const parsedSeries = JSON.parse(savedSeries);
+
+      if (Array.isArray(parsedSeries)) {
+        setSeries(parsedSeries);
+      } else {
+        setSeries(DEFAULT_SERIES);
+      }
+    } else {
+      setSeries(DEFAULT_SERIES);
+      localStorage.setItem(
+        SERIES_STORAGE_KEY,
+        JSON.stringify(DEFAULT_SERIES)
+      );
+    }
+  } catch {
+    setSeries(DEFAULT_SERIES);
+  } finally {
+    setSeriesLoaded(true);
+  }
+}, []);
   useEffect(() => {
     if (loaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
     }
   }, [movies, loaded]);
+  useEffect(() => {
+  if (seriesLoaded) {
+    localStorage.setItem(
+      SERIES_STORAGE_KEY,
+      JSON.stringify(series)
+    );
+  }
+}, [series, seriesLoaded]);
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem(SERIES_STORAGE_KEY);
 
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (Array.isArray(parsed)) {
+        setSeries(parsed);
+      } else {
+        setSeries(DEFAULT_SERIES);
+      }
+    } else {
+      setSeries(DEFAULT_SERIES);
+      localStorage.setItem(
+        SERIES_STORAGE_KEY,
+        JSON.stringify(DEFAULT_SERIES)
+      );
+    }
+  } catch (error) {
+    console.error("Цуврал ачаалахад алдаа гарлаа:", error);
+    setSeries(DEFAULT_SERIES);
+  }
+
+  setSeriesLoaded(true);
+}, []);
+useEffect(() => {
+  if (seriesLoaded) {
+    localStorage.setItem(
+      SERIES_STORAGE_KEY,
+      JSON.stringify(series)
+    );
+  }
+}, [series, seriesLoaded]);
   const filteredMovies = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -138,7 +321,57 @@ mongolianSubtitle: form.mongolianSubtitle,
     setEditingIndex(null);
     setActiveTab("library");
   }
+function saveSeries() {
+  if (!seriesForm.title.trim()) {
+    setNotice("Цувралын нэрээ оруулна уу.");
+    return;
+  }
 
+  if (editingSeriesIndex !== null) {
+    setSeries((current) =>
+      current.map((item, index) =>
+        index === editingSeriesIndex ? seriesForm : item
+      )
+    );
+    setNotice("Цувралын мэдээлэл шинэчлэгдлээ.");
+  } else {
+    setSeries((current) => [...current, seriesForm]);
+    setNotice("Шинэ цуврал амжилттай нэмэгдлээ.");
+  }
+
+  setSeriesForm({
+    title: "",
+    year: new Date().getFullYear(),
+    genre: "Drama",
+    seasons: 1,
+    poster: "",
+    description: "",
+    status: "Үргэлжилж буй",
+    mongolianAudio: false,
+    mongolianSubtitle: false,
+  });
+
+  setEditingSeriesIndex(null);
+  setActiveTab("series");
+}
+
+function editSeries(index: number) {
+  setSeriesForm({ ...series[index] });
+  setEditingSeriesIndex(index);
+  setActiveTab("series");
+}
+
+function deleteSeries(index: number) {
+  if (!confirm("Энэ цувралыг устгахдаа итгэлтэй байна уу?")) {
+    return;
+  }
+
+  setSeries((current) =>
+    current.filter((_, i) => i !== index)
+  );
+
+  setNotice("Цуврал устгагдлаа.");
+}
   function editMovie(index: number) {
     const movie = movies[index];
 
@@ -202,7 +435,12 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
         >
           <span>▤</span> Киноны сан <b>{movies.length}</b>
         </button>
-
+<button
+  className={`side-link ${activeTab === "series" ? "active" : ""}`}
+  onClick={() => setActiveTab("series")}
+>
+  <span>🎬</span> Цувралын сан <b>{series.length}</b>
+</button>
         <button
           className={`side-link ${activeTab === "add" ? "active" : ""}`}
           onClick={() => {
@@ -371,6 +609,49 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                 )}
               </div>
             )}
+            {activeTab === "series" && (
+  <div className="content">
+    <div className="section-head">
+      <div>
+        <span className="gold-kicker">ЦУВРАЛЫН УДИРДЛАГА</span>
+        <h2>Цувралын сан</h2>
+        <p>Нийт {series.length} цуврал бүртгэлтэй байна.</p>
+      </div>
+    </div>
+
+    <div className="movie-grid">
+      {series.map((item, index) => (
+        <div className="movie-card" key={index}>
+          <img src={item.poster} alt={item.title} />
+          <h3>{item.title}</h3>
+          <p>{item.year} · {item.genre}</p>
+          <p>{item.seasons} бүлэг</p>
+          <div className="card-actions">
+  <button
+    onClick={() => {
+      setSeriesForm(item);
+      setEditingSeriesIndex(index);
+      setActiveTab("seriesEdit");
+    }}
+  >
+    ✏️ Засах
+  </button>
+
+  <button
+    onClick={() => {
+      if (confirm(`${item.title} цувралыг устгах уу?`)) {
+        setSeries(series.filter((_, i) => i !== index));
+      }
+    }}
+  >
+    🗑️ Устгах
+  </button>
+</div>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
                {activeTab === "add" && (
               <div className="content form-content">
                 <div className="section-head">
@@ -525,7 +806,288 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                 </div>
               </div>
             )}
+{activeTab === "series" && (
+  <div className="content">
+    <div className="section-head">
+      <div>
+        <span className="gold-kicker">ЦУВРАЛЫН УДИРДЛАГА</span>
+        <h2>Цувралын сан</h2>
+        <p>Цуврал нэмэх, засах, устгах боломжтой.</p>
+      </div>
 
+      <button
+        className="gold-button"
+        onClick={() => {
+          setEditingSeriesIndex(null);
+          setSeriesForm({
+            title: "",
+            year: new Date().getFullYear(),
+            genre: "Drama",
+            seasons: 1,
+            poster: "",
+            description: "",
+            status: "Үргэлжилж буй",
+            mongolianAudio: false,
+            mongolianSubtitle: false,
+          });
+        }}
+      >
+        ＋ Шинэ цуврал
+      </button>
+    </div>
+
+    <div className="form-layout">
+      <section className="panel">
+        <h3>
+          {editingSeriesIndex !== null
+            ? "Цуврал засах"
+            : "Шинэ цуврал нэмэх"}
+        </h3>
+
+        <label>
+          Цувралын нэр
+          <input
+            value={seriesForm.title}
+            onChange={(e) =>
+              setSeriesForm({ ...seriesForm, title: e.target.value })
+            }
+            placeholder="Жишээ: Breaking Bad"
+          />
+        </label>
+
+        <div className="two-fields">
+          <label>
+            Гарсан он
+            <input
+              type="number"
+              value={seriesForm.year}
+              onChange={(e) =>
+                setSeriesForm({
+                  ...seriesForm,
+                  year: Number(e.target.value),
+                })
+              }
+            />
+          </label>
+
+          <label>
+            Улирлын тоо
+            <input
+              type="number"
+              min="1"
+              value={seriesForm.seasons}
+              onChange={(e) =>
+                setSeriesForm({
+                  ...seriesForm,
+                  seasons: Number(e.target.value),
+                })
+              }
+            />
+          </label>
+        </div>
+
+        <label>
+          Ангилал
+          <input
+            value={seriesForm.genre}
+            onChange={(e) =>
+              setSeriesForm({ ...seriesForm, genre: e.target.value })
+            }
+          />
+        </label>
+
+        <label>
+          Постерын URL
+          <input
+            value={seriesForm.poster}
+            onChange={(e) =>
+              setSeriesForm({ ...seriesForm, poster: e.target.value })
+            }
+            placeholder="https://..."
+          />
+        </label>
+
+        <label>
+          Тайлбар
+          <textarea
+            value={seriesForm.description}
+            onChange={(e) =>
+              setSeriesForm({
+                ...seriesForm,
+                description: e.target.value,
+              })
+            }
+            rows={4}
+          />
+        </label>
+
+        <label>
+          Төлөв
+          <select
+            value={seriesForm.status}
+            onChange={(e) =>
+              setSeriesForm({ ...seriesForm, status: e.target.value })
+            }
+          >
+            <option value="Үргэлжилж буй">Үргэлжилж буй</option>
+            <option value="Дууссан">Дууссан</option>
+          </select>
+        </label>
+
+        <div className="language-options">
+          <label className="language-check">
+            <input
+              type="checkbox"
+              checked={seriesForm.mongolianAudio}
+              onChange={(e) =>
+                setSeriesForm({
+                  ...seriesForm,
+                  mongolianAudio: e.target.checked,
+                })
+              }
+            />
+            <span>🇲🇳 Монгол хэлээр</span>
+          </label>
+
+          <label className="language-check">
+            <input
+              type="checkbox"
+              checked={seriesForm.mongolianSubtitle}
+              onChange={(e) =>
+                setSeriesForm({
+                  ...seriesForm,
+                  mongolianSubtitle: e.target.checked,
+                })
+              }
+            />
+            <span>💬 Монгол хадмалтай</span>
+          </label>
+        </div>
+
+        <div className="form-actions">
+          <button
+            className="gold-button"
+            onClick={() => {
+              if (!seriesForm.title.trim()) {
+                setNotice("Цувралын нэрээ оруулна уу.");
+                return;
+              }
+
+              const updatedSeries =
+                editingSeriesIndex !== null
+                  ? series.map((item, index) =>
+                      index === editingSeriesIndex ? seriesForm : item
+                    )
+                  : [...series, seriesForm];
+
+              setSeries(updatedSeries);
+              localStorage.setItem(
+                SERIES_STORAGE_KEY,
+                JSON.stringify(updatedSeries)
+              );
+
+              setEditingSeriesIndex(null);
+              setSeriesForm({
+                title: "",
+                year: new Date().getFullYear(),
+                genre: "Drama",
+                seasons: 1,
+                poster: "",
+                description: "",
+                status: "Үргэлжилж буй",
+                mongolianAudio: false,
+                mongolianSubtitle: false,
+              });
+
+              setNotice("Цувралын мэдээлэл хадгалагдлаа.");
+            }}
+          >
+            {editingSeriesIndex !== null
+              ? "Өөрчлөлт хадгалах"
+              : "＋ Цуврал нэмэх"}
+          </button>
+
+          {editingSeriesIndex !== null && (
+            <button
+              className="ghost-button"
+              onClick={() => {
+                setEditingSeriesIndex(null);
+                setSeriesForm({
+                  title: "",
+                  year: new Date().getFullYear(),
+                  genre: "Drama",
+                  seasons: 1,
+                  poster: "",
+                  description: "",
+                  status: "Үргэлжилж буй",
+                  mongolianAudio: false,
+                  mongolianSubtitle: false,
+                });
+              }}
+            >
+              Болих
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h3>Оруулсан цувралууд ({series.length})</h3>
+
+        {series.map((item, index) => (
+          <div
+            key={`${item.title}-${index}`}
+            className="movie-cell"
+            style={{
+              justifyContent: "space-between",
+              marginBottom: "14px",
+              gap: "12px",
+            }}
+          >
+            <div className="movie-cell">
+              <img src={item.poster} alt={item.title} />
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.year} · {item.seasons} улирал</p>
+              </div>
+            </div>
+
+            <div className="row-actions">
+              <button
+                className="edit-button"
+                onClick={() => {
+                  setSeriesForm({ ...item });
+                  setEditingSeriesIndex(index);
+                }}
+              >
+                Засах
+              </button>
+
+              <button
+                className="delete-button"
+                onClick={() => {
+                  if (confirm("Энэ цувралыг устгах уу?")) {
+                    const updatedSeries = series.filter(
+                      (_, i) => i !== index
+                    );
+                    setSeries(updatedSeries);
+                    localStorage.setItem(
+                      SERIES_STORAGE_KEY,
+                      JSON.stringify(updatedSeries)
+                    );
+                    setNotice("Цуврал устгагдлаа.");
+                  }
+                }}
+              >
+                Устгах
+              </button>
+            </div>
+          </div>
+        ))}
+      </section>
+    </div>
+  </div>
+)}
             {activeTab === "library" && (
               <div className="content">
                 <div className="section-head">
