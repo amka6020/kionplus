@@ -156,7 +156,7 @@ const [editingSeriesIndex, setEditingSeriesIndex] = useState<number | null>(null
 
 const [seriesForm, setSeriesForm] = useState<Series>({
   title: "",
-  year: new Date().getFullYear(),
+  year: 2026,
   genre: "Drama",
   seasons: 1,
   poster: "",
