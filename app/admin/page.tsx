@@ -8,6 +8,8 @@ type Movie = {
   genre: string;
   poster: string;
   videoId: string;
+  mongolianAudio?: boolean;
+  mongolianSubtitle?: boolean;
 };
 
 const STORAGE_KEY = "kinoplus-movies";
@@ -34,8 +36,9 @@ const emptyForm = {
   genre: "Hollywood",
   poster: "",
   videoId: "",
+  mongolianAudio: false,
+  mongolianSubtitle: false,
 };
-
 export default function AdminPage() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -89,10 +92,15 @@ export default function AdminPage() {
   const withoutVideo = movies.length - withVideo;
   const genreCount = new Set(movies.map((movie) => movie.genre)).size;
 
-  function updateForm(field: keyof typeof emptyForm, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-  }
-
+  function updateForm(
+  field: keyof typeof emptyForm,
+  value: string | boolean
+) {
+  setForm((current) => ({
+    ...current,
+    [field]: value,
+  }) as typeof emptyForm);
+}
   function saveMovie() {
     if (!form.title.trim() || !form.year.trim() || !form.poster.trim()) {
       setNotice("Киноны нэр, гарсан он, постерын URL заавал оруулна уу.");
@@ -110,6 +118,8 @@ export default function AdminPage() {
       genre: form.genre,
       poster: form.poster.trim(),
       videoId: form.videoId.trim(),
+      mongolianAudio: form.mongolianAudio,
+mongolianSubtitle: form.mongolianSubtitle,
     };
 
     if (editingIndex !== null) {
@@ -138,6 +148,8 @@ export default function AdminPage() {
       genre: movie.genre,
       poster: movie.poster,
       videoId: movie.videoId,
+      mongolianAudio: movie.mongolianAudio ?? false,
+mongolianSubtitle: movie.mongolianSubtitle ?? false,
     });
 
     setEditingIndex(index);
@@ -411,6 +423,33 @@ export default function AdminPage() {
                         </select>
                       </label>
                     </div>
+                    <div className="language-options">
+  <span className="language-title">
+    Киноны хэлний тохиргоо
+  </span>
+
+  <label className="language-check">
+    <input
+      type="checkbox"
+      checked={form.mongolianAudio}
+      onChange={(e) =>
+        updateForm("mongolianAudio", e.target.checked)
+      }
+    />
+    <span>🇲🇳 Монгол хэлээр</span>
+  </label>
+
+  <label className="language-check">
+    <input
+      type="checkbox"
+      checked={form.mongolianSubtitle}
+      onChange={(e) =>
+        updateForm("mongolianSubtitle", e.target.checked)
+      }
+    />
+    <span>💬 Монгол хадмалтай</span>
+  </label>
+</div>
 
                     <label>
                       Постер зургийн URL
@@ -471,6 +510,15 @@ export default function AdminPage() {
 
                     <h4>{form.title || "Киноны нэр"}</h4>
                     <p>
+                      <div className="preview-languages">
+  {form.mongolianAudio && (
+    <span>🇲🇳 Монгол хэл</span>
+  )}
+
+  {form.mongolianSubtitle && (
+    <span>💬 Монгол хадмал</span>
+  )}
+</div>
                       {form.year || "Он"} · {form.genre}
                     </p>
                   </section>
@@ -1177,7 +1225,20 @@ export default function AdminPage() {
           color: #89909b;
           font-size: 10px;
         }
+.preview-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
 
+.preview-languages span {
+  padding: 6px 9px;
+  border-radius: 5px;
+  color: #e5ce91;
+  background: rgba(215,185,112,.12);
+  font-size: 10px;
+}
         .toolbar {
           display: flex;
           align-items: center;
@@ -1333,7 +1394,40 @@ export default function AdminPage() {
             max-width: 400px;
           }
         }
+.language-options {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid rgba(215,185,112,.2);
+  border-radius: 7px;
+  background: rgba(215,185,112,.04);
+}
 
+.language-title {
+  display: block;
+  margin-bottom: 13px;
+  color: #dfc27d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.panel .language-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  color: #d7dbe3;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.panel .language-check input {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #d5b66e;
+  cursor: pointer;
+}
         @media (max-width: 650px) {
           .sidebar {
             position: relative;
