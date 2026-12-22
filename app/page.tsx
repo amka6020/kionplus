@@ -1,15 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Movie = {
   title: string;
-  year: number;
+  year: number | string;
   genre: string;
   poster: string;
   videoId?: string;
   language?: string;
   description?: string;
+  mongolianAudio?: boolean;
+  mongolianSubtitle?: boolean;
 };
 
 const movies: Movie[] = [
@@ -84,12 +86,32 @@ function genreLabel(genre: string) {
 export default function Home() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
+  const [movieList, setMovieList] = useState<Movie[]>(movies);
+useEffect(() => {
+  try {
+    const savedMovies = localStorage.getItem("kinoplus-movies");
+
+    if (savedMovies) {
+      const parsedMovies = JSON.parse(savedMovies);
+
+      if (Array.isArray(parsedMovies)) {
+        setMovieList(parsedMovies);
+
+        if (parsedMovies.length > 0) {
+          setFeaturedMovie(parsedMovies[0]);
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Киноны мэдээлэл уншихад алдаа гарлаа:", error);
+  }
+}, []);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [featuredMovie, setFeaturedMovie] = useState<Movie>(movies[0]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return movies.filter((movie) => {
+   return movieList.filter((movie) => {
       const matchesSearch =
         movie.title.toLowerCase().includes(term) ||
         genreLabel(movie.genre).toLowerCase().includes(term) ||
@@ -97,7 +119,7 @@ export default function Home() {
       const matchesCategory = activeCategory === "Бүгд" || movie.genre === activeCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [search, activeCategory]);
+ }, [search, activeCategory, movieList]);
 
   return (
     <main className="site">
@@ -183,7 +205,15 @@ export default function Home() {
                   <div className="poster-wrap">
                     <img src={movie.poster} alt={movie.title} loading="lazy" />
                     <span className="card-index">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="language-badge">Монгол хадмал</span>
+                    <div className="language-badges">
+  {movie.mongolianAudio && (
+    <span className="language-badge">🇲🇳 Монгол хэл</span>
+  )}
+
+  {movie.mongolianSubtitle && (
+    <span className="language-badge">💬 Монгол хадмал</span>
+  )}
+</div>
                     <span className="poster-play">▶</span>
                   </div>
                 </button>
@@ -290,7 +320,27 @@ export default function Home() {
         .poster-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s, filter .45s; }
         .movie-card:hover .poster-wrap img { transform: scale(1.07); filter: brightness(.72); }
         .card-index { position: absolute; z-index: 2; top: 10px; left: 10px; color: rgba(255,255,255,.85); font-size: 10px; font-weight: 800; text-shadow: 0 2px 6px #000; }
-        .language-badge { position: absolute; z-index: 2; bottom: 11px; left: 10px; padding: 6px 8px; border: 1px solid rgba(232,205,140,.55); border-radius: 2px; color: #f1d99b; background: rgba(8,10,16,.75); font-size: 9px; font-weight: 700; }
+        
+        .language-badges {
+  position: absolute;
+  z-index: 2;
+  bottom: 11px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.language-badge {
+  padding: 6px 8px;
+  border: 1px solid rgba(232,205,140,.55);
+  border-radius: 2px;
+  color: #f1d99b;
+  background: rgba(8,10,16,.85);
+  font-size: 9px;
+  font-weight: 700;
+}6,.75); font-size: 9px; font-weight: 700; }
+        
         .poster-play { position: absolute; z-index: 3; top: 50%; left: 50%; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(240,217,155,.8); border-radius: 50%; color: #17130a; background: #e5c675; opacity: 0; transform: translate(-50%, -40%); transition: .25s; }
         .movie-card:hover .poster-play { opacity: 1; transform: translate(-50%, -50%); }
         .card-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 1px 0; }
