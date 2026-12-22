@@ -94,13 +94,10 @@ useEffect(() => {
     if (savedMovies) {
       const parsedMovies = JSON.parse(savedMovies);
 
-      if (Array.isArray(parsedMovies)) {
-        setMovieList(parsedMovies);
-
-        if (parsedMovies.length > 0) {
-          setFeaturedMovie(parsedMovies[0]);
-        }
-      }
+    if (Array.isArray(parsedMovies) && parsedMovies.length > 0) {
+  setMovieList(parsedMovies);
+  setFeaturedMovie(parsedMovies[0]);
+}
     }
   } catch (error) {
     console.error("Киноны мэдээлэл уншихад алдаа гарлаа:", error);
