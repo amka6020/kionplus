@@ -11,6 +11,14 @@ type Movie = {
   mongolianAudio?: boolean;
   mongolianSubtitle?: boolean;
 };
+type Episode = {
+  id: string;
+  seasonNumber: number;
+  episodeNumber: number;
+  title: string;
+  videoId: string;
+};
+
 type Series = {
   title: string;
   year: number;
@@ -21,8 +29,8 @@ type Series = {
   status: string;
   mongolianAudio: boolean;
   mongolianSubtitle: boolean;
+  episodes?: Episode[];
 };
-
 const SERIES_STORAGE_KEY = "kinoplus-series";
 
 const DEFAULT_SERIES: Series[] = [
@@ -755,6 +763,137 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                     </p>
 
                     <div className="form-actions">
+                    <div className="panel" style={{ marginTop: "20px" }}>
+  <h3>🎬 Улирал, анги болон Video ID</h3>
+
+  <button
+    type="button"
+    className="gold-button"
+    onClick={() => {
+      setSeriesForm((current) => ({
+        ...current,
+        episodes: [
+          ...(current.episodes ?? []),
+          {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            seasonNumber: 1,
+            episodeNumber:
+              (current.episodes ?? []).filter(
+                (ep) => ep.seasonNumber === 1
+              ).length + 1,
+            title: "",
+            videoId: "",
+          },
+        ],
+      }));
+    }}
+  >
+    ＋ Анги нэмэх
+  </button>
+
+  {(seriesForm.episodes ?? []).map((episode, index) => (
+    <div
+      key={episode.id}
+      style={{
+        border: "1px solid #444",
+        padding: "15px",
+        borderRadius: "10px",
+        marginTop: "15px",
+      }}
+    >
+      <h4>
+        {episode.seasonNumber}-р улирал · {episode.episodeNumber}-р анги
+      </h4>
+
+      <div className="two-fields">
+        <label>
+          Улирлын дугаар
+          <input
+            type="number"
+            min="1"
+            value={episode.seasonNumber}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setSeriesForm((current) => ({
+                ...current,
+                episodes: (current.episodes ?? []).map((ep, i) =>
+                  i === index ? { ...ep, seasonNumber: value } : ep
+                ),
+              }));
+            }}
+          />
+        </label>
+
+        <label>
+          Ангийн дугаар
+          <input
+            type="number"
+            min="1"
+            value={episode.episodeNumber}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setSeriesForm((current) => ({
+                ...current,
+                episodes: (current.episodes ?? []).map((ep, i) =>
+                  i === index ? { ...ep, episodeNumber: value } : ep
+                ),
+              }));
+            }}
+          />
+        </label>
+      </div>
+
+      <label>
+        Ангийн нэр
+        <input
+          value={episode.title}
+          placeholder="Жишээ: Pilot"
+          onChange={(e) => {
+            const value = e.target.value;
+            setSeriesForm((current) => ({
+              ...current,
+              episodes: (current.episodes ?? []).map((ep, i) =>
+                i === index ? { ...ep, title: value } : ep
+              ),
+            }));
+          }}
+        />
+      </label>
+
+      <label>
+        Bunny Stream Video ID
+        <input
+          value={episode.videoId}
+          placeholder="Энэ ангийн Video ID"
+          onChange={(e) => {
+            const value = e.target.value;
+            setSeriesForm((current) => ({
+              ...current,
+              episodes: (current.episodes ?? []).map((ep, i) =>
+                i === index ? { ...ep, videoId: value } : ep
+              ),
+            }));
+          }}
+        />
+      </label>
+
+      <button
+        type="button"
+        className="ghost-button"
+        onClick={() => {
+          setSeriesForm((current) => ({
+            ...current,
+            episodes: (current.episodes ?? []).filter(
+              (_, i) => i !== index
+            ),
+          }));
+        }}
+      >
+        🗑️ Энэ ангийг устгах
+      </button>
+    </div>
+  ))}
+</div>  
                       <button className="gold-button" onClick={saveMovie}>
                         {editingIndex !== null
                           ? "Өөрчлөлт хадгалах"
@@ -1022,6 +1161,7 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                   status: "Үргэлжилж буй",
                   mongolianAudio: false,
                   mongolianSubtitle: false,
+                  episodes: [],
                 });
               }}
             >
