@@ -11,6 +11,7 @@ type Movie = {
   mongolianAudio?: boolean;
   mongolianSubtitle?: boolean;
 };
+
 type Episode = {
   id: string;
   seasonNumber: number;
@@ -29,101 +30,12 @@ type Series = {
   status: string;
   mongolianAudio: boolean;
   mongolianSubtitle: boolean;
-  episodes?: Episode[];
+  episodes: Episode[];
 };
-const SERIES_STORAGE_KEY = "kinoplus-series";
 
-const DEFAULT_SERIES: Series[] = [
-  {
-    title: "Breaking Bad",
-    year: 2008,
-    genre: "Crime",
-    seasons: 5,
-    poster: "https://image.tmdb.org/t/p/w500/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg",
-    description: "Энгийн амьдралтай химийн багшийн амьдрал гэнэтийн сонголтуудаар хэрхэн өөрчлөгдөх тухай хүчтэй драм.",
-    status: "Дууссан",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "Stranger Things",
-    year: 2016,
-    genre: "Sci-Fi",
-    seasons: 5,
-    poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfgn8FAKuyh4z.jpg",
-    description: "Нууцлаг үйл явдал, ер бусын хүч болон нөхөрлөлийн тухай өрнөл ихтэй адал явдал.",
-    status: "Үргэлжилж буй",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "Game of Thrones",
-    year: 2011,
-    genre: "Fantasy",
-    seasons: 8,
-    poster: "https://image.tmdb.org/t/p/w500/1XS1o8b5?x",
-    description: "Эрх мэдэл, хаан ширээний төлөөх тэмцэл, нууц болон домгийн ертөнцийн тухай туульс.",
-    status: "Дууссан",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "Wednesday",
-    year: 2022,
-    genre: "Mystery",
-    seasons: 2,
-    poster: "https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
-    description: "Өвөрмөц зан араншинтай Уэнсдей шинэ сургуульдаа нууцлаг хэргүүдийн учрыг тайлна.",
-    status: "Үргэлжилж буй",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "The Last of Us",
-    year: 2023,
-    genre: "Drama",
-    seasons: 2,
-    poster: "https://image.tmdb.org/t/p/w500/dmo6TYuuJgaYinXBPjrgG9mB5od.jpg",
-    description: "Хүнд хэцүү ертөнцөөр аялж буй хоёр хүний амьд үлдэх тэмцэл, итгэл найдварын тухай.",
-    status: "Үргэлжилж буй",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "Squid Game",
-    year: 2021,
-    genre: "Thriller",
-    seasons: 3,
-    poster: "https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg",
-    description: "Их хэмжээний шагналын төлөө өрсөлдөх хүмүүсийн сэтгэлзүйн сорилт, нууцлаг тоглоом.",
-    status: "Дууссан",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "Sherlock",
-    year: 2010,
-    genre: "Crime",
-    seasons: 4,
-    poster: "https://image.tmdb.org/t/p/w500/7WTsnHkbA0FaG6R9twfFde0I9hl.jpg",
-    description: "Лондонд өрнөх оньсого мэт хэргүүдийг Шерлок Холмс өөрийн хурц ухаанаар тайлна.",
-    status: "Дууссан",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-  {
-    title: "The Witcher",
-    year: 2019,
-    genre: "Fantasy",
-    seasons: 4,
-    poster: "https://image.tmdb.org/t/p/w500/7vja8xIBY7O5G2fYbZ3p7K7mJ8h.jpg",
-    description: "Мангастай тэмцэгч Геральтын хувь тавилан, ид шид болон аюулт ертөнцийн тухай.",
-    status: "Үргэлжилж буй",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  },
-];
 const STORAGE_KEY = "kinoplus-movies";
+const SERIES_STORAGE_KEY = "kinoplus-series";
+const SERIES_RESET_FLAG = "kinoplus-series-reset-v1";
 
 const GENRES = [
   "Hollywood",
@@ -141,7 +53,7 @@ const GENRES = [
   "Хүүхэлдэйн кино",
 ];
 
-const emptyForm = {
+const emptyMovieForm = {
   title: "",
   year: "",
   genre: "Hollywood",
@@ -150,120 +62,93 @@ const emptyForm = {
   mongolianAudio: false,
   mongolianSubtitle: false,
 };
-export default function AdminPage() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [form, setForm] = useState(emptyForm);
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [search, setSearch] = useState("");
-  const [filterGenre, setFilterGenre] = useState("Бүх ангилал");
-  const [activeTab, setActiveTab] = useState("overview");
-  const [series, setSeries] = useState<Series[]>([]);
-const [seriesLoaded, setSeriesLoaded] = useState(false);
-const [editingSeriesIndex, setEditingSeriesIndex] = useState<number | null>(null);
 
-const [seriesForm, setSeriesForm] = useState<Series>({
+const createEmptySeries = (): Series => ({
   title: "",
-  year: 2026,
-  genre: "Drama",
+  year: new Date().getFullYear(),
+  genre: "Драм",
   seasons: 1,
   poster: "",
   description: "",
   status: "Үргэлжилж буй",
   mongolianAudio: false,
   mongolianSubtitle: false,
+  episodes: [],
 });
+
+export default function AdminPage() {
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [series, setSeries] = useState<Series[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  const [movieForm, setMovieForm] = useState(emptyMovieForm);
+  const [seriesForm, setSeriesForm] = useState<Series>(createEmptySeries());
+
+  const [editingMovieIndex, setEditingMovieIndex] = useState<number | null>(null);
+  const [editingSeriesIndex, setEditingSeriesIndex] = useState<number | null>(null);
+
+  const [search, setSearch] = useState("");
+  const [filterGenre, setFilterGenre] = useState("Бүх ангилал");
+  const [seriesSearch, setSeriesSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("overview");
   const [notice, setNotice] = useState("");
 
+  // Эхний ачаалал: киноны хуучин санг хадгалж, цувралын санг хоосноос эхлүүлнэ.
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setMovies(parsed);
+      const savedMovies = localStorage.getItem(STORAGE_KEY);
+      if (savedMovies) {
+        const parsedMovies = JSON.parse(savedMovies);
+        if (Array.isArray(parsedMovies)) setMovies(parsedMovies);
       }
-    } catch {
+
+      // Хуучин жишээ цувралуудыг зөвхөн нэг удаа цэвэрлэнэ.
+      // Дараагийн ачаалалтаар хэрэглэгчийн шинээр нэмсэн цувралууд хэвээр үлдэнэ.
+      const resetCompleted = localStorage.getItem(SERIES_RESET_FLAG);
+      if (resetCompleted !== "done") {
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify([]));
+        localStorage.setItem(SERIES_RESET_FLAG, "done");
+        setSeries([]);
+      } else {
+        const savedSeries = localStorage.getItem(SERIES_STORAGE_KEY);
+        if (savedSeries) {
+          const parsedSeries = JSON.parse(savedSeries);
+          if (Array.isArray(parsedSeries)) setSeries(parsedSeries);
+        }
+      }
+    } catch (error) {
+      console.error("KINOplus мэдээлэл ачаалахад алдаа гарлаа:", error);
       setNotice("Хадгалсан мэдээллийг уншихад алдаа гарлаа.");
     } finally {
       setLoaded(true);
     }
   }, []);
-useEffect(() => {
-  try {
-    const savedSeries = localStorage.getItem(SERIES_STORAGE_KEY);
 
-    if (savedSeries) {
-      const parsedSeries = JSON.parse(savedSeries);
-
-      if (Array.isArray(parsedSeries)) {
-        setSeries(parsedSeries);
-      } else {
-        setSeries(DEFAULT_SERIES);
-      }
-    } else {
-      setSeries(DEFAULT_SERIES);
-      localStorage.setItem(
-        SERIES_STORAGE_KEY,
-        JSON.stringify(DEFAULT_SERIES)
-      );
-    }
-  } catch {
-    setSeries(DEFAULT_SERIES);
-  } finally {
-    setSeriesLoaded(true);
-  }
-}, []);
+  // Киноны санг тусад нь хадгална.
   useEffect(() => {
     if (loaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
     }
   }, [movies, loaded]);
- 
-useEffect(() => {
-  try {
-    const saved = localStorage.getItem(SERIES_STORAGE_KEY);
 
-    if (saved) {
-      const parsed = JSON.parse(saved);
-
-      if (Array.isArray(parsed)) {
-        setSeries(parsed);
-      } else {
-        setSeries(DEFAULT_SERIES);
-      }
-    } else {
-      setSeries(DEFAULT_SERIES);
-      localStorage.setItem(
-        SERIES_STORAGE_KEY,
-        JSON.stringify(DEFAULT_SERIES)
-      );
+  // Цувралын санг тусад нь хадгална.
+  useEffect(() => {
+    if (loaded) {
+      localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(series));
     }
-  } catch (error) {
-    console.error("Цуврал ачаалахад алдаа гарлаа:", error);
-    setSeries(DEFAULT_SERIES);
-  }
+  }, [series, loaded]);
 
-  setSeriesLoaded(true);
-}, []);
-useEffect(() => {
-  if (seriesLoaded) {
-    localStorage.setItem(
-      SERIES_STORAGE_KEY,
-      JSON.stringify(series)
-    );
-  }
-}, [series, seriesLoaded]);
   const filteredMovies = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const query = search.trim().toLowerCase();
 
     return movies
       .map((movie, index) => ({ movie, index }))
       .filter(({ movie }) => {
         const matchesSearch =
-          !q ||
-          movie.title.toLowerCase().includes(q) ||
-          movie.year.toLowerCase().includes(q) ||
-          movie.genre.toLowerCase().includes(q);
+          !query ||
+          movie.title.toLowerCase().includes(query) ||
+          movie.year.toLowerCase().includes(query) ||
+          movie.genre.toLowerCase().includes(query);
 
         const matchesGenre =
           filterGenre === "Бүх ангилал" || movie.genre === filterGenre;
@@ -272,145 +157,194 @@ useEffect(() => {
       });
   }, [movies, search, filterGenre]);
 
+  const filteredSeries = useMemo(() => {
+    const query = seriesSearch.trim().toLowerCase();
+    return series
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) =>
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        String(item.year).includes(query) ||
+        item.genre.toLowerCase().includes(query)
+      );
+  }, [series, seriesSearch]);
+
   const withVideo = movies.filter((movie) => movie.videoId.trim()).length;
   const withoutVideo = movies.length - withVideo;
   const genreCount = new Set(movies.map((movie) => movie.genre)).size;
 
-  function updateForm(
-  field: keyof typeof emptyForm,
-  value: string | boolean
-) {
-  setForm((current) => ({
-    ...current,
-    [field]: value,
-  }) as typeof emptyForm);
-}
+  function showNotice(message: string) {
+    setNotice(message);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetMovieForm() {
+    setMovieForm({ ...emptyMovieForm });
+    setEditingMovieIndex(null);
+  }
+
+  function resetSeriesForm() {
+    setSeriesForm(createEmptySeries());
+    setEditingSeriesIndex(null);
+  }
+
   function saveMovie() {
-    if (!form.title.trim() || !form.year.trim() || !form.poster.trim()) {
-      setNotice("Киноны нэр, гарсан он, постерын URL заавал оруулна уу.");
+    if (!movieForm.title.trim() || !movieForm.year.trim() || !movieForm.poster.trim()) {
+      showNotice("Киноны нэр, гарсан он, постерын URL заавал оруулна уу.");
       return;
     }
 
-    if (!/^https?:\/\//i.test(form.poster.trim())) {
-      setNotice("Постерын URL http:// эсвэл https:// гэж эхэлсэн байх ёстой.");
+    if (!/^https?:\/\//i.test(movieForm.poster.trim())) {
+      showNotice("Постерын URL http:// эсвэл https:// гэж эхэлсэн байх ёстой.");
       return;
     }
 
     const movie: Movie = {
-      title: form.title.trim(),
-      year: form.year.trim(),
-      genre: form.genre,
-      poster: form.poster.trim(),
-      videoId: form.videoId.trim(),
-      mongolianAudio: form.mongolianAudio,
-mongolianSubtitle: form.mongolianSubtitle,
+      ...movieForm,
+      title: movieForm.title.trim(),
+      year: movieForm.year.trim(),
+      poster: movieForm.poster.trim(),
+      videoId: movieForm.videoId.trim(),
     };
 
-    if (editingIndex !== null) {
+    if (editingMovieIndex !== null) {
       setMovies((current) =>
-        current.map((item, index) =>
-          index === editingIndex ? movie : item
-        )
+        current.map((item, index) => index === editingMovieIndex ? movie : item)
       );
-      setNotice("Киноны мэдээлэл шинэчлэгдлээ.");
+      showNotice("Киноны мэдээлэл шинэчлэгдлээ.");
     } else {
       setMovies((current) => [...current, movie]);
-      setNotice("Шинэ кино амжилттай нэмэгдлээ.");
+      showNotice("Шинэ кино амжилттай нэмэгдлээ.");
     }
 
-    setForm(emptyForm);
-    setEditingIndex(null);
+    resetMovieForm();
     setActiveTab("library");
   }
-function saveSeries() {
-  if (!seriesForm.title.trim()) {
-    setNotice("Цувралын нэрээ оруулна уу.");
-    return;
-  }
 
-  if (editingSeriesIndex !== null) {
-    setSeries((current) =>
-      current.map((item, index) =>
-        index === editingSeriesIndex ? seriesForm : item
-      )
-    );
-    setNotice("Цувралын мэдээлэл шинэчлэгдлээ.");
-  } else {
-    setSeries((current) => [...current, seriesForm]);
-    setNotice("Шинэ цуврал амжилттай нэмэгдлээ.");
-  }
-
-  setSeriesForm({
-    title: "",
-    year: new Date().getFullYear(),
-    genre: "Drama",
-    seasons: 1,
-    poster: "",
-    description: "",
-    status: "Үргэлжилж буй",
-    mongolianAudio: false,
-    mongolianSubtitle: false,
-  });
-
-  setEditingSeriesIndex(null);
-  setActiveTab("series");
-}
-
-function editSeries(index: number) {
-  setSeriesForm({ ...series[index] });
-  setEditingSeriesIndex(index);
-  setActiveTab("series");
-}
-
-function deleteSeries(index: number) {
-  if (!confirm("Энэ цувралыг устгахдаа итгэлтэй байна уу?")) {
-    return;
-  }
-
-  setSeries((current) =>
-    current.filter((_, i) => i !== index)
-  );
-
-  setNotice("Цуврал устгагдлаа.");
-}
   function editMovie(index: number) {
     const movie = movies[index];
-
-    setForm({
+    setMovieForm({
       title: movie.title,
       year: movie.year,
       genre: movie.genre,
       poster: movie.poster,
       videoId: movie.videoId,
       mongolianAudio: movie.mongolianAudio ?? false,
-mongolianSubtitle: movie.mongolianSubtitle ?? false,
+      mongolianSubtitle: movie.mongolianSubtitle ?? false,
     });
-
-    setEditingIndex(index);
-    setActiveTab("add");
+    setEditingMovieIndex(index);
+    setActiveTab("addMovie");
     setNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function deleteMovie(index: number) {
-    if (!window.confirm(`“${movies[index].title}” киног устгах уу?`)) {
+    if (!window.confirm(`“${movies[index].title}” киног устгах уу?`)) return;
+
+    setMovies((current) => current.filter((_, i) => i !== index));
+    if (editingMovieIndex === index) resetMovieForm();
+    showNotice("Кино устгагдлаа.");
+  }
+
+  function addEpisode() {
+    setSeriesForm((current) => {
+      const seasonNumber = 1;
+      const nextEpisode =
+        current.episodes.filter((episode) => episode.seasonNumber === seasonNumber).length + 1;
+
+      return {
+        ...current,
+        episodes: [
+          ...current.episodes,
+          {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            seasonNumber,
+            episodeNumber: nextEpisode,
+            title: "",
+            videoId: "",
+          },
+        ],
+      };
+    });
+  }
+
+  function updateEpisode<K extends keyof Omit<Episode, "id">>(
+    episodeId: string,
+    field: K,
+    value: Episode[K]
+  ) {
+    setSeriesForm((current) => ({
+      ...current,
+      episodes: current.episodes.map((episode) =>
+        episode.id === episodeId ? { ...episode, [field]: value } : episode
+      ),
+    }));
+  }
+
+  function deleteEpisode(episodeId: string) {
+    setSeriesForm((current) => ({
+      ...current,
+      episodes: current.episodes.filter((episode) => episode.id !== episodeId),
+    }));
+  }
+
+  function saveSeries() {
+    if (!seriesForm.title.trim()) {
+      showNotice("Цувралын нэрээ оруулна уу.");
       return;
     }
 
-    setMovies((current) => current.filter((_, i) => i !== index));
-
-    if (editingIndex === index) {
-      setEditingIndex(null);
-      setForm(emptyForm);
+    if (seriesForm.poster.trim() && !/^https?:\/\//i.test(seriesForm.poster.trim())) {
+      showNotice("Постерын URL http:// эсвэл https:// гэж эхэлсэн байх ёстой.");
+      return;
     }
 
-    setNotice("Кино устгагдлаа.");
+    const normalizedSeries: Series = {
+      ...seriesForm,
+      title: seriesForm.title.trim(),
+      poster: seriesForm.poster.trim(),
+      seasons: Math.max(1, Number(seriesForm.seasons) || 1),
+      episodes: [...seriesForm.episodes].sort(
+        (a, b) => a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber
+      ),
+    };
+
+    if (editingSeriesIndex !== null) {
+      setSeries((current) =>
+        current.map((item, index) => index === editingSeriesIndex ? normalizedSeries : item)
+      );
+      showNotice("Цувралын мэдээлэл шинэчлэгдлээ.");
+    } else {
+      setSeries((current) => [...current, normalizedSeries]);
+      showNotice("Шинэ цуврал амжилттай нэмэгдлээ.");
+    }
+
+    resetSeriesForm();
+    setActiveTab("series");
   }
 
-  function cancelEdit() {
-    setEditingIndex(null);
-    setForm(emptyForm);
+  function editSeries(index: number) {
+    const item = series[index];
+    setSeriesForm({
+      ...item,
+      episodes: (item.episodes ?? []).map((episode) => ({ ...episode })),
+    });
+    setEditingSeriesIndex(index);
+    setActiveTab("addSeries");
     setNotice("");
+  }
+
+  function deleteSeries(index: number) {
+    if (!window.confirm(`“${series[index].title}” цувралыг устгах уу?`)) return;
+
+    setSeries((current) => current.filter((_, i) => i !== index));
+    if (editingSeriesIndex === index) resetSeriesForm();
+    showNotice("Цуврал устгагдлаа.");
+  }
+
+  function openNewSeriesForm() {
+    resetSeriesForm();
+    setNotice("");
+    setActiveTab("addSeries");
   }
 
   return (
@@ -423,33 +357,34 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
 
         <div className="side-label">ҮНДСЭН ЦЭС</div>
 
-        <button
-          className={`side-link ${activeTab === "overview" ? "active" : ""}`}
-          onClick={() => setActiveTab("overview")}
-        >
+        <button className={`side-link ${activeTab === "overview" ? "active" : ""}`} onClick={() => setActiveTab("overview")}>
           <span>▦</span> Хяналтын самбар
         </button>
 
-        <button
-          className={`side-link ${activeTab === "library" ? "active" : ""}`}
-          onClick={() => setActiveTab("library")}
-        >
+        <button className={`side-link ${activeTab === "library" ? "active" : ""}`} onClick={() => setActiveTab("library")}>
           <span>▤</span> Киноны сан <b>{movies.length}</b>
         </button>
-<button
-  className={`side-link ${activeTab === "series" ? "active" : ""}`}
-  onClick={() => setActiveTab("series")}
->
-  <span>🎬</span> Цувралын сан <b>{series.length}</b>
-</button>
+
+        <button className={`side-link ${activeTab === "series" ? "active" : ""}`} onClick={() => setActiveTab("series")}>
+          <span>🎬</span> Цувралын сан <b>{series.length}</b>
+        </button>
+
         <button
-          className={`side-link ${activeTab === "add" ? "active" : ""}`}
+          className={`side-link ${activeTab === "addMovie" ? "active" : ""}`}
           onClick={() => {
-            setActiveTab("add");
+            resetMovieForm();
             setNotice("");
+            setActiveTab("addMovie");
           }}
         >
           <span>＋</span> Кино нэмэх
+        </button>
+
+        <button
+          className={`side-link ${activeTab === "addSeries" ? "active" : ""}`}
+          onClick={openNewSeriesForm}
+        >
+          <span>＋</span> Цуврал нэмэх
         </button>
 
         <div className="sidebar-bottom">
@@ -460,10 +395,7 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
               <small>KINOplus удирдлага</small>
             </div>
           </div>
-
-          <a href="/" className="back-site">
-            ↗ Сайт руу буцах
-          </a>
+          <a href="/" className="back-site">↗ Сайт руу буцах</a>
         </div>
       </aside>
 
@@ -472,22 +404,18 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
           <div>
             <span className="top-eyebrow">KINOPLUS / ADMIN</span>
             <h1>
-              {activeTab === "overview"
-                ? "Хяналтын самбар"
-                : activeTab === "library"
-                  ? "Киноны сан"
-                  : editingIndex !== null
-                    ? "Кино засах"
-                    : "Шинэ кино нэмэх"}
+              {activeTab === "overview" ? "Хяналтын самбар"
+                : activeTab === "library" ? "Киноны сан"
+                : activeTab === "series" ? "Цувралын сан"
+                : activeTab === "addSeries"
+                  ? editingSeriesIndex !== null ? "Цуврал засах" : "Шинэ цуврал нэмэх"
+                  : editingMovieIndex !== null ? "Кино засах" : "Шинэ кино нэмэх"}
             </h1>
           </div>
-
           <div className="top-right">
             <span className="live-dot" />
             Систем ажиллаж байна
-            <a href="/" className="site-button">
-              Сайт үзэх ↗
-            </a>
+            <a href="/" className="site-button">Сайт үзэх ↗</a>
           </div>
         </header>
 
@@ -507,18 +435,10 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                 <div className="welcome">
                   <div>
                     <span className="gold-kicker">ТАВТАЙ МОРИЛ</span>
-                    <h2>
-                      Таны кино ертөнц,
-                      <br />
-                      <em>нэг дороос.</em>
-                    </h2>
-                    <p>
-                      KINOplus контентоо эндээс хялбар удирдаарай.
-                    </p>
+                    <h2>Таны кино ертөнц,<br /><em>нэг дороос.</em></h2>
+                    <p>KINOplus контентоо эндээс хялбар удирдаарай.</p>
                   </div>
-                  <div className="welcome-mark">
-                    K<span>+</span>
-                  </div>
+                  <div className="welcome-mark">K<span>+</span></div>
                 </div>
 
                 <div className="stats-grid">
@@ -528,21 +448,18 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                     <strong>{movies.length}</strong>
                     <p>Киноны санд бүртгэлтэй</p>
                   </article>
-
                   <article className="stat-card">
                     <span className="stat-icon">▶</span>
                     <small>ВИДЕО ID-ТАЙ</small>
                     <strong>{withVideo}</strong>
                     <p>Видео холбоос бүртгэсэн</p>
                   </article>
-
                   <article className="stat-card">
                     <span className="stat-icon">◷</span>
                     <small>ВИДЕО ДУТУУ</small>
                     <strong>{withoutVideo}</strong>
                     <p>Видео ID оруулах шаардлагатай</p>
                   </article>
-
                   <article className="stat-card">
                     <span className="stat-icon">◇</span>
                     <small>АНГИЛАЛ</small>
@@ -556,113 +473,42 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                     <span className="gold-kicker">СҮҮЛИЙН БҮРТГЭЛ</span>
                     <h2>Сүүлд нэмэгдсэн кинонууд</h2>
                   </div>
-
-                  <button
-                    className="text-button"
-                    onClick={() => setActiveTab("library")}
-                  >
-                    Бүгдийг харах →
-                  </button>
+                  <button className="text-button" onClick={() => setActiveTab("library")}>Бүгдийг харах →</button>
                 </div>
 
                 {movies.length === 0 ? (
                   <div className="empty-state">
                     <div>＋</div>
                     <h3>Киноны сан одоогоор хоосон байна</h3>
-                    <p>
-                      Эхний киногоо нэмээд KINOplus сангаа бүрдүүлээрэй.
-                    </p>
-                    <button
-                      className="gold-button"
-                      onClick={() => setActiveTab("add")}
-                    >
-                      ＋ Кино нэмэх
-                    </button>
+                    <p>Эхний киногоо нэмээд KINOplus сангаа бүрдүүлээрэй.</p>
+                    <button className="gold-button" onClick={() => setActiveTab("addMovie")}>＋ Кино нэмэх</button>
                   </div>
                 ) : (
                   <div className="recent-list">
-                    {movies.slice(-4).reverse().map((movie, i) => (
-                      <div className="recent-row" key={`${movie.title}-${i}`}>
+                    {movies.slice(-4).reverse().map((movie, index) => (
+                      <div className="recent-row" key={`${movie.title}-${index}`}>
                         <img src={movie.poster} alt={movie.title} />
                         <div className="recent-info">
                           <strong>{movie.title}</strong>
-                          <small>
-                            {movie.year} · {movie.genre}
-                          </small>
+                          <small>{movie.year} · {movie.genre}</small>
                         </div>
-                        <span
-                          className={`status ${
-                            movie.videoId ? "ok" : "missing"
-                          }`}
-                        >
+                        <span className={`status ${movie.videoId ? "ok" : "missing"}`}>
                           {movie.videoId ? "Видео бэлэн" : "Видео дутуу"}
                         </span>
-                        <button
-                          className="icon-button"
-                          onClick={() => editMovie(movies.length - 1 - i)}
-                          aria-label="Засах"
-                        >
-                          ✎
-                        </button>
+                        <button className="icon-button" onClick={() => editMovie(movies.length - 1 - index)} aria-label="Засах">✎</button>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
             )}
-            {activeTab === "series" && (
-  <div className="content">
-    <div className="section-head">
-      <div>
-        <span className="gold-kicker">ЦУВРАЛЫН УДИРДЛАГА</span>
-        <h2>Цувралын сан</h2>
-        <p>Нийт {series.length} цуврал бүртгэлтэй байна.</p>
-      </div>
-    </div>
 
-    <div className="movie-grid">
-      {series.map((item, index) => (
-        <div className="movie-card" key={index}>
-          <img src={item.poster} alt={item.title} />
-          <h3>{item.title}</h3>
-          <p>{item.year} · {item.genre}</p>
-          <p>{item.seasons} бүлэг</p>
-          <div className="card-actions">
-  <button
-    onClick={() => {
-      setSeriesForm(item);
-      setEditingSeriesIndex(index);
-      setActiveTab("seriesEdit");
-    }}
-  >
-    ✏️ Засах
-  </button>
-
-  <button
-    onClick={() => {
-      if (confirm(`${item.title} цувралыг устгах уу?`)) {
-        setSeries(series.filter((_, i) => i !== index));
-      }
-    }}
-  >
-    🗑️ Устгах
-  </button>
-</div>
-        </div>
-      ))}
-    </div>
-  </div>
-)}
-               {activeTab === "add" && (
+            {activeTab === "addMovie" && (
               <div className="content form-content">
                 <div className="section-head">
                   <div>
                     <span className="gold-kicker">КОНТЕНТ УДИРДЛАГА</span>
-                    <h2>
-                      {editingIndex !== null
-                        ? "Киноны мэдээлэл засах"
-                        : "Киноны санд шинэ бүтээл нэмэх"}
-                    </h2>
+                    <h2>{editingMovieIndex !== null ? "Киноны мэдээлэл засах" : "Киноны санд шинэ бүтээл нэмэх"}</h2>
                     <p>Шаардлагатай мэдээллийг бөглөж хадгална уу.</p>
                   </div>
                 </div>
@@ -670,684 +516,72 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                 <div className="form-layout">
                   <section className="panel">
                     <h3>Үндсэн мэдээлэл</h3>
-
                     <label>
                       Киноны нэр
-                      <input
-                        value={form.title}
-                        onChange={(e) => updateForm("title", e.target.value)}
-                        placeholder="Жишээ: Interstellar"
-                      />
+                      <input value={movieForm.title} onChange={(e) => setMovieForm({ ...movieForm, title: e.target.value })} placeholder="Жишээ: Interstellar" />
                     </label>
 
                     <div className="two-fields">
                       <label>
                         Гарсан он
-                        <input
-                          value={form.year}
-                          onChange={(e) => updateForm("year", e.target.value)}
-                          placeholder="2024"
-                          inputMode="numeric"
-                        />
+                        <input value={movieForm.year} onChange={(e) => setMovieForm({ ...movieForm, year: e.target.value })} placeholder="2024" inputMode="numeric" />
                       </label>
-
                       <label>
                         Киноны ангилал
-                        <select
-                          value={form.genre}
-                          onChange={(e) => updateForm("genre", e.target.value)}
-                        >
-                          {GENRES.map((genre) => (
-                            <option key={genre} value={genre}>
-                              {genre}
-                            </option>
-                          ))}
+                        <select value={movieForm.genre} onChange={(e) => setMovieForm({ ...movieForm, genre: e.target.value })}>
+                          {GENRES.map((genre) => <option key={genre} value={genre}>{genre}</option>)}
                         </select>
                       </label>
                     </div>
+
                     <div className="language-options">
-  <span className="language-title">
-    Киноны хэлний тохиргоо
-  </span>
-
-  <label className="language-check">
-    <input
-      type="checkbox"
-      checked={form.mongolianAudio}
-      onChange={(e) =>
-        updateForm("mongolianAudio", e.target.checked)
-      }
-    />
-    <span>🇲🇳 Монгол хэлээр</span>
-  </label>
-
-  <label className="language-check">
-    <input
-      type="checkbox"
-      checked={form.mongolianSubtitle}
-      onChange={(e) =>
-        updateForm("mongolianSubtitle", e.target.checked)
-      }
-    />
-    <span>💬 Монгол хадмалтай</span>
-  </label>
-</div>
+                      <span className="language-title">Киноны хэлний тохиргоо</span>
+                      <label className="language-check">
+                        <input type="checkbox" checked={movieForm.mongolianAudio} onChange={(e) => setMovieForm({ ...movieForm, mongolianAudio: e.target.checked })} />
+                        <span>🇲🇳 Монгол хэлээр</span>
+                      </label>
+                      <label className="language-check">
+                        <input type="checkbox" checked={movieForm.mongolianSubtitle} onChange={(e) => setMovieForm({ ...movieForm, mongolianSubtitle: e.target.checked })} />
+                        <span>💬 Монгол хадмалтай</span>
+                      </label>
+                    </div>
 
                     <label>
                       Постер зургийн URL
-                      <input
-                        value={form.poster}
-                        onChange={(e) => updateForm("poster", e.target.value)}
-                        placeholder="https://..."
-                      />
+                      <input value={movieForm.poster} onChange={(e) => setMovieForm({ ...movieForm, poster: e.target.value })} placeholder="https://..." />
                     </label>
-
                     <label>
                       Bunny Stream Video ID
-                      <input
-                        value={form.videoId}
-                        onChange={(e) => updateForm("videoId", e.target.value)}
-                        placeholder="Видео ID оруулна уу"
-                      />
+                      <input value={movieForm.videoId} onChange={(e) => setMovieForm({ ...movieForm, videoId: e.target.value })} placeholder="Видео ID оруулна уу" />
                     </label>
-
-                    <p className="hint">
-                      Видео ID байхгүй бол хоосон үлдээж болно.
-                    </p>
+                    <p className="hint">Видео ID байхгүй бол хоосон үлдээж болно.</p>
 
                     <div className="form-actions">
-                    <div className="panel" style={{ marginTop: "20px" }}>
-  <h3>🎬 Улирал, анги болон Video ID</h3>
-
-  <button
-    type="button"
-    className="gold-button"
-    onClick={() => {
-      setSeriesForm((current) => ({
-        ...current,
-        episodes: [
-          ...(current.episodes ?? []),
-          {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            seasonNumber: 1,
-            episodeNumber:
-              (current.episodes ?? []).filter(
-                (ep) => ep.seasonNumber === 1
-              ).length + 1,
-            title: "",
-            videoId: "",
-          },
-        ],
-      }));
-    }}
-  >
-    ＋ Анги нэмэх
-  </button>
-
-  {(seriesForm.episodes ?? []).map((episode, index) => (
-    <div
-      key={episode.id}
-      style={{
-        border: "1px solid #444",
-        padding: "15px",
-        borderRadius: "10px",
-        marginTop: "15px",
-      }}
-    >
-      <h4>
-        {episode.seasonNumber}-р улирал · {episode.episodeNumber}-р анги
-      </h4>
-
-      <div className="two-fields">
-        <label>
-          Улирлын дугаар
-          <input
-            type="number"
-            min="1"
-            value={episode.seasonNumber}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              setSeriesForm((current) => ({
-                ...current,
-                episodes: (current.episodes ?? []).map((ep, i) =>
-                  i === index ? { ...ep, seasonNumber: value } : ep
-                ),
-              }));
-            }}
-          />
-        </label>
-
-        <label>
-          Ангийн дугаар
-          <input
-            type="number"
-            min="1"
-            value={episode.episodeNumber}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              setSeriesForm((current) => ({
-                ...current,
-                episodes: (current.episodes ?? []).map((ep, i) =>
-                  i === index ? { ...ep, episodeNumber: value } : ep
-                ),
-              }));
-            }}
-          />
-        </label>
-      </div>
-
-      <label>
-        Ангийн нэр
-        <input
-          value={episode.title}
-          placeholder="Жишээ: Pilot"
-          onChange={(e) => {
-            const value = e.target.value;
-            setSeriesForm((current) => ({
-              ...current,
-              episodes: (current.episodes ?? []).map((ep, i) =>
-                i === index ? { ...ep, title: value } : ep
-              ),
-            }));
-          }}
-        />
-      </label>
-
-      <label>
-        Bunny Stream Video ID
-        <input
-          value={episode.videoId}
-          placeholder="Энэ ангийн Video ID"
-          onChange={(e) => {
-            const value = e.target.value;
-            setSeriesForm((current) => ({
-              ...current,
-              episodes: (current.episodes ?? []).map((ep, i) =>
-                i === index ? { ...ep, videoId: value } : ep
-              ),
-            }));
-          }}
-        />
-      </label>
-
-      <button
-        type="button"
-        className="ghost-button"
-        onClick={() => {
-          setSeriesForm((current) => ({
-            ...current,
-            episodes: (current.episodes ?? []).filter(
-              (_, i) => i !== index
-            ),
-          }));
-        }}
-      >
-        🗑️ Энэ ангийг устгах
-      </button>
-    </div>
-  ))}
-</div>  
                       <button className="gold-button" onClick={saveMovie}>
-                        {editingIndex !== null
-                          ? "Өөрчлөлт хадгалах"
-                          : "＋ Кино нэмэх"}
+                        {editingMovieIndex !== null ? "Өөрчлөлт хадгалах" : "＋ Кино нэмэх"}
                       </button>
-
-                      {editingIndex !== null && (
-                        <button
-                          className="ghost-button"
-                          onClick={cancelEdit}
-                        >
-                          Болих
-                        </button>
-                      )}
+                      {editingMovieIndex !== null && <button className="ghost-button" onClick={() => { resetMovieForm(); setActiveTab("library"); }}>Болих</button>}
                     </div>
                   </section>
 
                   <section className="panel preview-panel">
                     <h3>Постерын харагдац</h3>
-
                     <div className="poster-preview">
-                      {form.poster ? (
-                        <img
-                          src={form.poster}
-                          alt="Постерын урьдчилсан харагдац"
-                        />
-                      ) : (
-                        <div className="poster-placeholder">
-                          ▧
-                          <span>Постерын URL оруулна уу</span>
-                        </div>
-                      )}
+                      {movieForm.poster
+                        ? <img src={movieForm.poster} alt="Постерын урьдчилсан харагдац" />
+                        : <div className="poster-placeholder">▧<span>Постерын URL оруулна уу</span></div>}
                     </div>
-
-                    <h4>{form.title || "Киноны нэр"}</h4>
-                    <p>
-                      <div className="preview-languages">
-  {form.mongolianAudio && (
-    <span>🇲🇳 Монгол хэл</span>
-  )}
-
-  {form.mongolianSubtitle && (
-    <span>💬 Монгол хадмал</span>
-  )}
-</div>
-                      {form.year || "Он"} · {form.genre}
-                    </p>
+                    <h4>{movieForm.title || "Киноны нэр"}</h4>
+                    <div className="preview-languages">
+                      {movieForm.mongolianAudio && <span>🇲🇳 Монгол хэл</span>}
+                      {movieForm.mongolianSubtitle && <span>💬 Монгол хадмал</span>}
+                    </div>
+                    <p>{movieForm.year || "Он"} · {movieForm.genre}</p>
                   </section>
                 </div>
               </div>
             )}
-{activeTab === "series" && (
-  <div className="content">
-    <div className="section-head">
-      <div>
-        <span className="gold-kicker">ЦУВРАЛЫН УДИРДЛАГА</span>
-        <h2>Цувралын сан</h2>
-        <p>Цуврал нэмэх, засах, устгах боломжтой.</p>
-      </div>
 
-      <button
-        className="gold-button"
-        onClick={() => {
-          setEditingSeriesIndex(null);
-          setSeriesForm({
-            title: "",
-            year: new Date().getFullYear(),
-            genre: "Drama",
-            seasons: 1,
-            poster: "",
-            description: "",
-            status: "Үргэлжилж буй",
-            mongolianAudio: false,
-            mongolianSubtitle: false,
-          });
-        }}
-      >
-        ＋ Шинэ цуврал
-      </button>
-    </div>
-
-    <div className="form-layout">
-      <section className="panel">
-        <h3>
-          {editingSeriesIndex !== null
-            ? "Цуврал засах"
-            : "Шинэ цуврал нэмэх"}
-        </h3>
-
-        <label>
-          Цувралын нэр
-          <input
-            value={seriesForm.title}
-            onChange={(e) =>
-              setSeriesForm({ ...seriesForm, title: e.target.value })
-            }
-            placeholder="Жишээ: Breaking Bad"
-          />
-        </label>
-
-        <div className="two-fields">
-          <label>
-            Гарсан он
-            <input
-              type="number"
-              value={seriesForm.year}
-              onChange={(e) =>
-                setSeriesForm({
-                  ...seriesForm,
-                  year: Number(e.target.value),
-                })
-              }
-            />
-          </label>
-
-          <label>
-            Улирлын тоо
-            <input
-              type="number"
-              min="1"
-              value={seriesForm.seasons}
-              onChange={(e) =>
-                setSeriesForm({
-                  ...seriesForm,
-                  seasons: Number(e.target.value),
-                })
-              }
-            />
-          </label>
-        </div>
-
-        <label>
-          Ангилал
-          <input
-            value={seriesForm.genre}
-            onChange={(e) =>
-              setSeriesForm({ ...seriesForm, genre: e.target.value })
-            }
-          />
-        </label>
-
-        <label>
-          Постерын URL
-          <input
-            value={seriesForm.poster}
-            onChange={(e) =>
-              setSeriesForm({ ...seriesForm, poster: e.target.value })
-            }
-            placeholder="https://..."
-          />
-        </label>
-
-        <label>
-          Тайлбар
-          <textarea
-            value={seriesForm.description}
-            onChange={(e) =>
-              setSeriesForm({
-                ...seriesForm,
-                description: e.target.value,
-              })
-            }
-            rows={4}
-          />
-        </label>
-
-        <label>
-          Төлөв
-          <select
-            value={seriesForm.status}
-            onChange={(e) =>
-              setSeriesForm({ ...seriesForm, status: e.target.value })
-            }
-          >
-            <option value="Үргэлжилж буй">Үргэлжилж буй</option>
-            <option value="Дууссан">Дууссан</option>
-          </select>
-        </label>
-
-        <div className="language-options">
-          <label className="language-check">
-            <input
-              type="checkbox"
-              checked={seriesForm.mongolianAudio}
-              onChange={(e) =>
-                setSeriesForm({
-                  ...seriesForm,
-                  mongolianAudio: e.target.checked,
-                })
-              }
-            />
-            <span>🇲🇳 Монгол хэлээр</span>
-          </label>
-
-          <label className="language-check">
-            <input
-              type="checkbox"
-              checked={seriesForm.mongolianSubtitle}
-              onChange={(e) =>
-                setSeriesForm({
-                  ...seriesForm,
-                  mongolianSubtitle: e.target.checked,
-                })
-              }
-            />
-            <span>💬 Монгол хадмалтай</span>
-          </label>
-        </div>
-аах кодыг нэм:
-<div className="panel" style={{ marginTop: "20px" }}>
-  <h3>🎬 Улирал, анги болон Video ID</h3>
-
-  <button
-    type="button"
-    className="gold-button"
-    onClick={() => {
-      setSeriesForm((current) => ({
-        ...current,
-        episodes: [
-          ...(current.episodes ?? []),
-          {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            seasonNumber: 1,
-            episodeNumber:
-              (current.episodes ?? []).filter(
-                (ep) => ep.seasonNumber === 1
-              ).length + 1,
-            title: "",
-            videoId: "",
-          },
-        ],
-      }));
-    }}
-  >
-    ＋ Анги нэмэх
-  </button>
-
-  {(seriesForm.episodes ?? []).map((episode, index) => (
-    <div key={episode.id} style={{
-      border: "1px solid #444",
-      padding: "15px",
-      borderRadius: "10px",
-      marginTop: "15px",
-    }}>
-      <h4>
-        {episode.seasonNumber}-р улирал · {episode.episodeNumber}-р анги
-      </h4>
-
-      <div className="two-fields">
-        <label>
-          Улирлын дугаар
-          <input
-            type="number"
-            min="1"
-            value={episode.seasonNumber}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              setSeriesForm((current) => ({
-                ...current,
-                episodes: (current.episodes ?? []).map((ep, i) =>
-                  i === index ? { ...ep, seasonNumber: value } : ep
-                ),
-              }));
-            }}
-          />
-        </label>
-
-        <label>
-          Ангийн дугаар
-          <input
-            type="number"
-            min="1"
-            value={episode.episodeNumber}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              setSeriesForm((current) => ({
-                ...current,
-                episodes: (current.episodes ?? []).map((ep, i) =>
-                  i === index ? { ...ep, episodeNumber: value } : ep
-                ),
-              }));
-            }}
-          />
-        </label>
-      </div>
-
-      <label>
-        Ангийн нэр
-        <input
-          value={episode.title}
-          placeholder="Жишээ: Pilot"
-          onChange={(e) => {
-            const value = e.target.value;
-            setSeriesForm((current) => ({
-              ...current,
-              episodes: (current.episodes ?? []).map((ep, i) =>
-                i === index ? { ...ep, title: value } : ep
-              ),
-            }));
-          }}
-        />
-      </label>
-
-      <label>
-        Bunny Stream Video ID
-        <input
-          value={episode.videoId}
-          placeholder="Энэ ангийн Video ID"
-          onChange={(e) => {
-            const value = e.target.value;
-            setSeriesForm((current) => ({
-              ...current,
-              episodes: (current.episodes ?? []).map((ep, i) =>
-                i === index ? { ...ep, videoId: value } : ep
-              ),
-            }));
-          }}
-        />
-      </label>
-
-      <button
-        type="button"
-        className="ghost-button"
-        onClick={() => {
-          setSeriesForm((current) => ({
-            ...current,
-            episodes: (current.episodes ?? []).filter(
-              (_, i) => i !== index
-            ),
-          }));
-        }}
-      >
-        🗑️ Энэ ангийг устгах
-      </button>
-    </div>
-  ))}
-</div>
-        <div className="form-actions">
-          <button
-            className="gold-button"
-            onClick={() => {
-              if (!seriesForm.title.trim()) {
-                setNotice("Цувралын нэрээ оруулна уу.");
-                return;
-              }
-
-              const updatedSeries =
-                editingSeriesIndex !== null
-                  ? series.map((item, index) =>
-                      index === editingSeriesIndex ? seriesForm : item
-                    )
-                  : [...series, seriesForm];
-
-              setSeries(updatedSeries);
-              localStorage.setItem(
-                SERIES_STORAGE_KEY,
-                JSON.stringify(updatedSeries)
-              );
-
-              setEditingSeriesIndex(null);
-              setSeriesForm({
-                title: "",
-                year: new Date().getFullYear(),
-                genre: "Drama",
-                seasons: 1,
-                poster: "",
-                description: "",
-                status: "Үргэлжилж буй",
-                mongolianAudio: false,
-                mongolianSubtitle: false,
-              });
-
-              setNotice("Цувралын мэдээлэл хадгалагдлаа.");
-            }}
-          >
-            {editingSeriesIndex !== null
-              ? "Өөрчлөлт хадгалах"
-              : "＋ Цуврал нэмэх"}
-          </button>
-
-          {editingSeriesIndex !== null && (
-            <button
-              className="ghost-button"
-              onClick={() => {
-                setEditingSeriesIndex(null);
-                setSeriesForm({
-                  title: "",
-                  year: new Date().getFullYear(),
-                  genre: "Drama",
-                  seasons: 1,
-                  poster: "",
-                  description: "",
-                  status: "Үргэлжилж буй",
-                  mongolianAudio: false,
-                  mongolianSubtitle: false,
-                });
-              }}
-            >
-              Болих
-            </button>
-          )}
-        </div>
-      </section>
-
-      <section className="panel">
-        <h3>Оруулсан цувралууд ({series.length})</h3>
-
-        {series.map((item, index) => (
-          <div
-            key={`${item.title}-${index}`}
-            className="movie-cell"
-            style={{
-              justifyContent: "space-between",
-              marginBottom: "14px",
-              gap: "12px",
-            }}
-          >
-            <div className="movie-cell">
-              <img src={item.poster} alt={item.title} />
-              <div>
-                <strong>{item.title}</strong>
-                <p>{item.year} · {item.seasons} улирал</p>
-              </div>
-            </div>
-
-            <div className="row-actions">
-              <button
-                className="edit-button"
-                onClick={() => {
-                  setSeriesForm({ ...item });
-                  setEditingSeriesIndex(index);
-                }}
-              >
-                Засах
-              </button>
-
-              <button
-                className="delete-button"
-                onClick={() => {
-                  if (confirm("Энэ цувралыг устгах уу?")) {
-                    const updatedSeries = series.filter(
-                      (_, i) => i !== index
-                    );
-                    setSeries(updatedSeries);
-                    localStorage.setItem(
-                      SERIES_STORAGE_KEY,
-                      JSON.stringify(updatedSeries)
-                    );
-                    setNotice("Цуврал устгагдлаа.");
-                  }
-                }}
-              >
-                Устгах
-              </button>
-            </div>
-          </div>
-        ))}
-      </section>
-    </div>
-  </div>
-)}
             {activeTab === "library" && (
               <div className="content">
                 <div className="section-head">
@@ -1356,40 +590,16 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                     <h2>Киноны сан</h2>
                     <p>Нэмсэн кинонуудаа хайж, засаж эсвэл устгана уу.</p>
                   </div>
-
-                  <button
-                    className="gold-button"
-                    onClick={() => {
-                      cancelEdit();
-                      setActiveTab("add");
-                    }}
-                  >
-                    ＋ Кино нэмэх
-                  </button>
+                  <button className="gold-button" onClick={() => { resetMovieForm(); setActiveTab("addMovie"); }}>＋ Кино нэмэх</button>
                 </div>
 
                 <div className="toolbar">
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Киноны нэр, он, ангиллаар хайх..."
-                  />
-
-                  <select
-                    value={filterGenre}
-                    onChange={(e) => setFilterGenre(e.target.value)}
-                  >
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Киноны нэр, он, ангиллаар хайх..." />
+                  <select value={filterGenre} onChange={(e) => setFilterGenre(e.target.value)}>
                     <option value="Бүх ангилал">Бүх ангилал</option>
-                    {GENRES.map((genre) => (
-                      <option key={genre} value={genre}>
-                        {genre}
-                      </option>
-                    ))}
+                    {GENRES.map((genre) => <option key={genre} value={genre}>{genre}</option>)}
                   </select>
-
-                  <span>
-                    {filteredMovies.length} / {movies.length}
-                  </span>
+                  <span>{filteredMovies.length} / {movies.length}</span>
                 </div>
 
                 {filteredMovies.length === 0 ? (
@@ -1401,61 +611,18 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                 ) : (
                   <div className="table-wrap">
                     <table>
-                      <thead>
-                        <tr>
-                          <th>КИНО</th>
-                          <th>ОН</th>
-                          <th>АНГИЛАЛ</th>
-                          <th>ВИДЕО</th>
-                          <th>ҮЙЛДЭЛ</th>
-                        </tr>
-                      </thead>
-
+                      <thead><tr><th>КИНО</th><th>ОН</th><th>АНГИЛАЛ</th><th>ВИДЕО</th><th>ҮЙЛДЭЛ</th></tr></thead>
                       <tbody>
                         {filteredMovies.map(({ movie, index }) => (
                           <tr key={`${movie.title}-${index}`}>
-                            <td>
-                              <div className="movie-cell">
-                                <img src={movie.poster} alt={movie.title} />
-                                <strong>{movie.title}</strong>
-                              </div>
-                            </td>
-
+                            <td><div className="movie-cell"><img src={movie.poster} alt={movie.title} /><strong>{movie.title}</strong></div></td>
                             <td>{movie.year}</td>
-
-                            <td>
-                              <span className="genre-tag">
-                                {movie.genre}
-                              </span>
-                            </td>
-
-                            <td>
-                              <span
-                                className={`status ${
-                                  movie.videoId ? "ok" : "missing"
-                                }`}
-                              >
-                                {movie.videoId ? "Бэлэн" : "Дутуу"}
-                              </span>
-                            </td>
-
-                            <td>
-                              <div className="row-actions">
-                                <button
-                                  className="edit-button"
-                                  onClick={() => editMovie(index)}
-                                >
-                                  Засах
-                                </button>
-
-                                <button
-                                  className="delete-button"
-                                  onClick={() => deleteMovie(index)}
-                                >
-                                  Устгах
-                                </button>
-                              </div>
-                            </td>
+                            <td><span className="genre-tag">{movie.genre}</span></td>
+                            <td><span className={`status ${movie.videoId ? "ok" : "missing"}`}>{movie.videoId ? "Бэлэн" : "Дутуу"}</span></td>
+                            <td><div className="row-actions">
+                              <button className="edit-button" onClick={() => editMovie(index)}>Засах</button>
+                              <button className="delete-button" onClick={() => deleteMovie(index)}>Устгах</button>
+                            </div></td>
                           </tr>
                         ))}
                       </tbody>
@@ -1464,12 +631,181 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
                 )}
               </div>
             )}
-              </>
+
+            {activeTab === "series" && (
+              <div className="content">
+                <div className="section-head">
+                  <div>
+                    <span className="gold-kicker">ЦУВРАЛЫН УДИРДЛАГА</span>
+                    <h2>Цувралын сан</h2>
+                    <p>Нийт {series.length} цуврал бүртгэлтэй байна.</p>
+                  </div>
+                  <button className="gold-button" onClick={openNewSeriesForm}>＋ Шинэ цуврал</button>
+                </div>
+
+                <div className="toolbar">
+                  <input value={seriesSearch} onChange={(e) => setSeriesSearch(e.target.value)} placeholder="Цувралын нэр, он, ангиллаар хайх..." />
+                  <span>{filteredSeries.length} / {series.length}</span>
+                </div>
+
+                {filteredSeries.length === 0 ? (
+                  <div className="empty-state">
+                    <div>＋</div>
+                    <h3>{series.length === 0 ? "Цувралын сан хоосон байна" : "Цуврал олдсонгүй"}</h3>
+                    <p>Эхний цувралаа нэмээд улирал, анги болон Video ID-гаа бүртгээрэй.</p>
+                    <button className="gold-button" onClick={openNewSeriesForm}>＋ Цуврал нэмэх</button>
+                  </div>
+                ) : (
+                  <div className="table-wrap">
+                    <table>
+                      <thead><tr><th>ЦУВРАЛ</th><th>ОН</th><th>АНГИЛАЛ</th><th>УЛИРАЛ</th><th>АНГИ</th><th>ҮЙЛДЭЛ</th></tr></thead>
+                      <tbody>
+                        {filteredSeries.map(({ item, index }) => (
+                          <tr key={`${item.title}-${index}`}>
+                            <td><div className="movie-cell">{item.poster ? <img src={item.poster} alt={item.title} /> : <div className="series-poster-placeholder">▶</div>}<strong>{item.title}</strong></div></td>
+                            <td>{item.year}</td>
+                            <td><span className="genre-tag">{item.genre}</span></td>
+                            <td>{item.seasons}</td>
+                            <td>{item.episodes?.length ?? 0}</td>
+                            <td><div className="row-actions">
+                              <button className="edit-button" onClick={() => editSeries(index)}>Засах</button>
+                              <button className="delete-button" onClick={() => deleteSeries(index)}>Устгах</button>
+                            </div></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === "addSeries" && (
+              <div className="content form-content">
+                <div className="section-head">
+                  <div>
+                    <span className="gold-kicker">ЦУВРАЛЫН УДИРДЛАГА</span>
+                    <h2>{editingSeriesIndex !== null ? "Цувралын мэдээлэл засах" : "Шинэ цуврал нэмэх"}</h2>
+                    <p>Цувралын үндсэн мэдээлэл болон анги бүрийн Bunny Stream Video ID-г оруулна уу.</p>
+                  </div>
+                </div>
+
+                <div className="form-layout">
+                  <section className="panel">
+                    <h3>Үндсэн мэдээлэл</h3>
+                    <label>
+                      Цувралын нэр
+                      <input value={seriesForm.title} onChange={(e) => setSeriesForm({ ...seriesForm, title: e.target.value })} placeholder="Жишээ: Breaking Bad" />
+                    </label>
+
+                    <div className="two-fields">
+                      <label>
+                        Гарсан он
+                        <input type="number" value={seriesForm.year} onChange={(e) => setSeriesForm({ ...seriesForm, year: Number(e.target.value) })} />
+                      </label>
+                      <label>
+                        Улирлын тоо
+                        <input type="number" min="1" value={seriesForm.seasons} onChange={(e) => setSeriesForm({ ...seriesForm, seasons: Math.max(1, Number(e.target.value)) })} />
+                      </label>
+                    </div>
+
+                    <label>
+                      Ангилал
+                      <input value={seriesForm.genre} onChange={(e) => setSeriesForm({ ...seriesForm, genre: e.target.value })} placeholder="Жишээ: Драм" />
+                    </label>
+                    <label>
+                      Постерын URL
+                      <input value={seriesForm.poster} onChange={(e) => setSeriesForm({ ...seriesForm, poster: e.target.value })} placeholder="https://..." />
+                    </label>
+                    <label>
+                      Тайлбар
+                      <textarea value={seriesForm.description} onChange={(e) => setSeriesForm({ ...seriesForm, description: e.target.value })} rows={4} />
+                    </label>
+                    <label>
+                      Төлөв
+                      <select value={seriesForm.status} onChange={(e) => setSeriesForm({ ...seriesForm, status: e.target.value })}>
+                        <option value="Үргэлжилж буй">Үргэлжилж буй</option>
+                        <option value="Дууссан">Дууссан</option>
+                      </select>
+                    </label>
+
+                    <div className="language-options">
+                      <span className="language-title">Цувралын хэлний тохиргоо</span>
+                      <label className="language-check">
+                        <input type="checkbox" checked={seriesForm.mongolianAudio} onChange={(e) => setSeriesForm({ ...seriesForm, mongolianAudio: e.target.checked })} />
+                        <span>🇲🇳 Монгол хэлээр</span>
+                      </label>
+                      <label className="language-check">
+                        <input type="checkbox" checked={seriesForm.mongolianSubtitle} onChange={(e) => setSeriesForm({ ...seriesForm, mongolianSubtitle: e.target.checked })} />
+                        <span>💬 Монгол хадмалтай</span>
+                      </label>
+                    </div>
+
+                    <div className="episode-section">
+                      <div className="episode-heading">
+                        <div>
+                          <h3>🎬 Улирал, анги болон Video ID</h3>
+                          <p>{seriesForm.episodes.length} анги бүртгэгдсэн</p>
+                        </div>
+                        <button type="button" className="gold-button" onClick={addEpisode}>＋ Анги нэмэх</button>
+                      </div>
+
+                      {seriesForm.episodes.length === 0 ? (
+                        <p className="hint">Одоогоор анги нэмээгүй байна. “Анги нэмэх” товчоор эхлүүлнэ үү.</p>
+                      ) : (
+                        seriesForm.episodes.map((episode) => (
+                          <div className="episode-card" key={episode.id}>
+                            <h4>{episode.seasonNumber}-р улирал · {episode.episodeNumber}-р анги</h4>
+                            <div className="two-fields">
+                              <label>
+                                Улирлын дугаар
+                                <input type="number" min="1" value={episode.seasonNumber} onChange={(e) => updateEpisode(episode.id, "seasonNumber", Math.max(1, Number(e.target.value)))} />
+                              </label>
+                              <label>
+                                Ангийн дугаар
+                                <input type="number" min="1" value={episode.episodeNumber} onChange={(e) => updateEpisode(episode.id, "episodeNumber", Math.max(1, Number(e.target.value)))} />
+                              </label>
+                            </div>
+                            <label>
+                              Ангийн нэр
+                              <input value={episode.title} placeholder="Жишээ: Pilot" onChange={(e) => updateEpisode(episode.id, "title", e.target.value)} />
+                            </label>
+                            <label>
+                              Bunny Stream Video ID
+                              <input value={episode.videoId} placeholder="Энэ ангийн Video ID" onChange={(e) => updateEpisode(episode.id, "videoId", e.target.value)} />
+                            </label>
+                            <button type="button" className="ghost-button" onClick={() => deleteEpisode(episode.id)}>🗑️ Энэ ангийг устгах</button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    <div className="form-actions">
+                      <button className="gold-button" onClick={saveSeries}>
+                        {editingSeriesIndex !== null ? "Өөрчлөлт хадгалах" : "＋ Цуврал нэмэх"}
+                      </button>
+                      <button className="ghost-button" onClick={() => { resetSeriesForm(); setActiveTab("series"); }}>Болих</button>
+                    </div>
+                  </section>
+
+                  <section className="panel preview-panel">
+                    <h3>Цувралын постер</h3>
+                    <div className="poster-preview">
+                      {seriesForm.poster
+                        ? <img src={seriesForm.poster} alt="Цувралын постерын харагдац" />
+                        : <div className="poster-placeholder">▧<span>Постерын URL оруулна уу</span></div>}
+                    </div>
+                    <h4>{seriesForm.title || "Цувралын нэр"}</h4>
+                    <p>{seriesForm.year} · {seriesForm.genre} · {seriesForm.seasons} улирал</p>
+                    <p>{seriesForm.description || "Цувралын тайлбар энд харагдана."}</p>
+                  </section>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
-        <footer className="admin-footer">
-          © 2026 KINOplus · Админ удирдлагын систем
-        </footer>
+        <footer className="admin-footer">© 2026 KINOplus · Админ удирдлагын систем</footer>
       </section>
 
       <style jsx global>{`
@@ -2388,7 +1724,43 @@ mongolianSubtitle: movie.mongolianSubtitle ?? false,
             padding: 18px 10px;
           }
         }
-      `}</style>
+        .episode-section {
+          margin-top: 24px;
+          padding: 18px;
+          border: 1px solid rgba(215,185,112,.2);
+          border-radius: 8px;
+          background: rgba(215,185,112,.035);
+        }
+        .episode-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 12px;
+        }
+        .episode-heading h3 { margin: 0 0 5px; }
+        .episode-heading p { margin: 0; color: #89909b; font-size: 10px; }
+        .episode-card {
+          margin-top: 14px;
+          padding: 15px;
+          border: 1px solid rgba(255,255,255,.12);
+          border-radius: 8px;
+          background: rgba(0,0,0,.16);
+        }
+        .episode-card h4 { margin: 0 0 12px; color: #e4ca88; font-size: 12px; }
+        .series-poster-placeholder {
+          display: grid;
+          width: 35px;
+          height: 47px;
+          place-items: center;
+          border-radius: 3px;
+          color: #d5b66e;
+          background: rgba(215,185,112,.1);
+        }
+        @media (max-width: 650px) {
+          .episode-heading { align-items: flex-start; flex-direction: column; }
+        }
+       `}</style>
     </main>
   );
 }
