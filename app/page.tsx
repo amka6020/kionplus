@@ -127,18 +127,6 @@ useEffect(() => {
 
   return (
     <main className="site">
-    (
-        <section className="welcome-intro" aria-label="KINOplus танилцуулга">
-          <div className="welcome-glow" />
-          <div className="welcome-inner">
-            <span className="welcome-overline">ТАНЫ КИНО ЕРТӨНЦӨД ТАВТАЙ МОРИЛ</span>
-            <h1>KINO<span>plus</span></h1>
-            <p className="welcome-title">Монгол хэлээр кино үзэх сайт</p>
-            <p className="welcome-copy">Дуртай кино, цувралаа нэг дороос. Кино ертөнцийн шинэ аяллаа эндээс эхлүүлээрэй.</p>
-          </div>
-          <div className="welcome-side-note">MOVIES · SERIES · ENTERTAINMENT</div>
-        </section>
-      )
       <header className="header">
         <a href="#home" className="logo" aria-label="KINOplus нүүр хуудас">
           KINO<span>plus</span>
@@ -299,18 +287,6 @@ useEffect(() => {
         body { margin: 0; background: #080a10; color: #f7f5ef; font-family: Arial, Helvetica, sans-serif; }
         button, input { font: inherit; }
         .site { min-height: 100vh; overflow-x: clip; background: #080a10; }
-        .welcome-intro { position: fixed; z-index: 5000; inset: 0; isolation: isolate; width: 100%; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 52px 24px 46px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(205,166,82,.18), transparent 58%), linear-gradient(135deg, #101725 0%, #080a10 55%, #171321 100%); }
-        .welcome-intro::before, .welcome-intro::after { content: ""; position: absolute; z-index: -1; width: 280px; height: 280px; border: 1px solid rgba(216,185,104,.12); border-radius: 50%; }
-        .welcome-intro::before { left: -120px; top: -150px; box-shadow: 0 0 0 35px rgba(216,185,104,.025), 0 0 0 70px rgba(216,185,104,.018); }
-        .welcome-intro::after { right: -130px; bottom: -190px; box-shadow: 0 0 0 35px rgba(216,185,104,.025), 0 0 0 70px rgba(216,185,104,.018); }
-        .welcome-inner { position: relative; z-index: 1; width: min(100%, 700px); max-width: 700px; animation: welcomeFadeIn .8s ease both; }
-        @keyframes welcomeFadeIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .welcome-overline { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 3px; }
-        .welcome-inner h1 { margin: 12px 0 5px; color: #fff; font-size: clamp(48px, 8vw, 76px); font-weight: 900; font-style: italic; letter-spacing: -4px; line-height: 1; }
-        .welcome-inner h1 span { color: #e6c36c; }
-        .welcome-title { margin: 10px 0 8px; color: #f4ead0; font-size: clamp(19px, 3vw, 26px); font-weight: 700; }
-        .welcome-copy { margin: 0 auto; max-width: 520px; color: #aeb3bd; font-size: 13px; line-height: 1.8; }
-        .welcome-side-note { position: absolute; right: 22px; bottom: 18px; color: rgba(216,185,104,.42); font-size: 8px; font-weight: 800; letter-spacing: 2px; }
         .header { position: sticky; top: 0; z-index: 1000; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(12,15,24,.68); border-bottom: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
         .logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
         .logo span { color: #e6c36c; }
@@ -419,13 +395,6 @@ useEffect(() => {
         .coming-soon { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
         @media (max-width: 1050px) { .movie-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hero-poster-frame { right: 7%; width: 28vw; height: 390px; } }
         @media (max-width: 720px) {
-          .welcome-intro { min-height: 100vh; min-height: 100dvh; padding: 28px 22px 42px; }
-          .welcome-inner { max-width: 420px; }
-          .welcome-overline { display: block; font-size: 8px; letter-spacing: 2px; line-height: 1.7; }
-          .welcome-inner h1 { margin: 16px 0 8px; font-size: clamp(46px, 13vw, 68px); letter-spacing: -2.5px; }
-          .welcome-title { font-size: clamp(18px, 5vw, 23px); line-height: 1.35; }
-          .welcome-copy { max-width: 320px; padding: 0 5px; font-size: 12px; line-height: 1.75; }
-          .welcome-side-note { right: 12px; bottom: 12px; font-size: 6px; letter-spacing: 1.3px; }
           .header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; background: rgba(12,15,24,.76); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); }
           .logo { font-size: 25px; }
           .nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
