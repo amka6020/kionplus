@@ -239,10 +239,11 @@ export default function SeriesPage() {
                   <h3>{selectedEpisode.title?.trim() || `${selectedEpisode.episodeNumber}-р анги`}</h3>
                   {selectedEpisode.videoId?.trim() && selectedEpisode.abyssUrl?.trim() && (
                     <div className="series-player-source-switch" aria-label="Видео эх сурвалж сонгох">
-                      <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Bunny Stream</button>
-                      <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Abyss Player</button>
+                      <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Тоглуулагч 1</button>
+                      <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Тоглуулагч 2</button>
                     </div>
                   )}
+                  <p className="series-player-tip">Тоглуулагч дээр Play дарахад сурталчилгаа гарвал цонхыг хаагаад Play товчийг дахин дарж үзээрэй.</p>
                   <iframe
                     src={playerSource === "abyss" && selectedEpisode.abyssUrl?.trim()
                       ? selectedEpisode.abyssUrl.trim()
@@ -405,6 +406,7 @@ export default function SeriesPage() {
         .series-player-source-switch { display: flex; gap: 8px; margin: 10px 0 12px; }
         .series-player-source-switch button { padding: 9px 14px; border: 1px solid rgba(216,185,104,.35); border-radius: 4px; color: #d8c38e; background: #171d2a; cursor: pointer; font-size: 11px; }
         .series-player-source-switch button.active { color: #17130a; background: #d8b968; border-color: #d8b968; }
+        .series-player-tip { margin: -4px 0 8px; color: #aeb5c2; font-size: 10px; line-height: 1.45; }
         .series-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; }
         .series-episode-number { display: grid; flex: 0 0 27px; width: 27px; height: 27px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 11px; font-weight: 900; }
         .series-episode-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
