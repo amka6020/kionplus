@@ -85,13 +85,6 @@ function genreLabel(genre: string) {
 }
 
 export default function Home() {
-  const [showWelcome, setShowWelcome] = useState(true);
-
-  // Welcome intro-г refresh бүрт харуулаад 3 секундын дараа автоматаар хаана.
-  useEffect(() => {
-    const timer = window.setTimeout(() => setShowWelcome(false), 1000);
-    return () => window.clearTimeout(timer);
-  }, []);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [movieList, setMovieList] = useState<Movie[]>(movies);
@@ -134,7 +127,7 @@ useEffect(() => {
 
   return (
     <main className="site">
-      {showWelcome && (
+    (
         <section className="welcome-intro" aria-label="KINOplus танилцуулга">
           <div className="welcome-glow" />
           <div className="welcome-inner">
@@ -145,7 +138,7 @@ useEffect(() => {
           </div>
           <div className="welcome-side-note">MOVIES · SERIES · ENTERTAINMENT</div>
         </section>
-      )}
+      )
       <header className="header">
         <a href="#home" className="logo" aria-label="KINOplus нүүр хуудас">
           KINO<span>plus</span>
