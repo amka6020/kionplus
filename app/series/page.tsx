@@ -2,6 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+type Episode = {
+  id: string;
+  seasonNumber: number;
+  episodeNumber: number;
+  title: string;
+  videoId: string;
+};
+
 type Series = {
   title: string;
   year: number;
@@ -10,84 +18,12 @@ type Series = {
   poster: string;
   description: string;
   status: string;
- mongolianAudio?: boolean;
-mongolianSubtitle?: boolean;
+  mongolianAudio?: boolean;
+  mongolianSubtitle?: boolean;
+  episodes?: Episode[];
 };
 const SERIES_STORAGE_KEY = "kinoplus-series";
-const seriesList: Series[] = [
-  {
-    title: "Breaking Bad",
-    year: 2008,
-    genre: "Crime",
-    seasons: 5,
-    poster: "https://image.tmdb.org/t/p/w500/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg",
-    description: "Энгийн амьдралтай химийн багшийн амьдрал гэнэтийн сонголтуудаар хэрхэн өөрчлөгдөх тухай хүчтэй драм.",
-    status: "Дууссан",
-  },
-  {
-    title: "Stranger Things",
-    year: 2016,
-    genre: "Sci-Fi",
-    seasons: 5,
-    poster: "https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfgn8FAKuyh4z.jpg",
-    description: "Нууцлаг үйл явдал, ер бусын хүч болон нөхөрлөлийн тухай өрнөл ихтэй адал явдал.",
-    status: "Үргэлжилж буй",
-  },
-  {
-    title: "Game of Thrones",
-    year: 2011,
-    genre: "Fantasy",
-    seasons: 8,
-    poster: "https://image.tmdb.org/t/p/w500/1XS1ോ?x",
-    description: "Эрх мэдэл, хаан ширээний төлөөх тэмцэл, нууц болон домгийн ертөнцийн тухай туульс.",
-    status: "Дууссан",
-  },
-  {
-    title: "Wednesday",
-    year: 2022,
-    genre: "Mystery",
-    seasons: 2,
-    poster: "https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
-    description: "Өвөрмөц зан араншинтай Уэнсдей шинэ сургуульдаа нууцлаг хэргүүдийн учрыг тайлна.",
-    status: "Үргэлжилж буй",
-  },
-  {
-    title: "The Last of Us",
-    year: 2023,
-    genre: "Drama",
-    seasons: 2,
-    poster: "https://image.tmdb.org/t/p/w500/dmo6TYuuJgaYinXBPjrgG9mB5od.jpg",
-    description: "Хүнд хэцүү ертөнцөөр аялж буй хоёр хүний амьд үлдэх тэмцэл, итгэл найдварын тухай.",
-    status: "Үргэлжилж буй",
-  },
-  {
-    title: "Squid Game",
-    year: 2021,
-    genre: "Thriller",
-    seasons: 3,
-    poster: "https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg",
-    description: "Их хэмжээний шагналын төлөө өрсөлдөх хүмүүсийн сэтгэлзүйн сорилт, нууцлаг тоглоом.",
-    status: "Дууссан",
-  },
-  {
-    title: "Sherlock",
-    year: 2010,
-    genre: "Crime",
-    seasons: 4,
-    poster: "https://image.tmdb.org/t/p/w500/7WTsnHkbA0FaG6R9twfFde0I9hl.jpg",
-    description: "Лондонд өрнөх оньсого мэт хэргүүдийг Шерлок Холмс өөрийн хурц ухаанаар тайлна.",
-    status: "Дууссан",
-  },
-  {
-    title: "The Witcher",
-    year: 2019,
-    genre: "Fantasy",
-    seasons: 4,
-    poster: "https://image.tmdb.org/t/p/w500/7vja8xIBY7O5G2fYbZ3p7K7mJ8h.jpg",
-    description: "Мангастай тэмцэгч Геральтын хувь тавилан, ид шид болон аюулт ертөнцийн тухай.",
-    status: "Үргэлжилж буй",
-  },
-];
+const seriesList: Series[] = [];
 
 const categories = [
   { label: "Бүгд", value: "Бүгд" },
@@ -110,32 +46,43 @@ const genreLabels: Record<string, string> = {
 
 export default function SeriesPage() {
   const [search, setSearch] = useState("");
-const [activeCategory, setActiveCategory] = useState("Бүгд");
-const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
-const [series, setSeries] = useState<Series[]>(seriesList);
-const [featured, setFeatured] = useState<Series>(seriesList[1]);
+  const [activeCategory, setActiveCategory] = useState("Бүгд");
+  const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
+  const [series, setSeries] = useState<Series[]>(seriesList);
+  const [featured, setFeatured] = useState<Series | null>(null);
 
-useEffect(() => {
-  try {
-    const saved = localStorage.getItem(SERIES_STORAGE_KEY);
-
-    if (saved) {
-      const parsed = JSON.parse(saved);
-
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        setSeries(parsed);
-        setFeatured(parsed[0]);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SERIES_STORAGE_KEY);
+      if (!saved) {
+        setSeries([]);
+        setFeatured(null);
+        return;
       }
+
+      const parsed: unknown = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        const validSeries = parsed as Series[];
+        setSeries(validSeries);
+        setFeatured(validSeries[0] ?? null);
+      }
+    } catch (error) {
+      console.error("Цуврал уншихад алдаа гарлаа:", error);
+      setSeries([]);
+      setFeatured(null);
     }
-  } catch (error) {
-    console.error("Цуврал уншихад алдаа гарлаа:", error);
-  }
-}, []);
-useEffect(() => {
-  if (series.length > 0 && !series.some((item) => item.title === featured.title)) {
-    setFeatured(series[0]);
-  }
-}, [series, featured.title]);
+  }, []);
+
+  useEffect(() => {
+    if (series.length === 0) {
+      setFeatured(null);
+      return;
+    }
+
+    if (!featured || !series.some((item) => item.title === featured.title)) {
+      setFeatured(series[0]);
+    }
+  }, [series, featured]);
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
   return series.filter((item) => {
@@ -170,6 +117,7 @@ useEffect(() => {
         </label>
       </header>
 
+      {featured ? (
       <section className="series-hero" style={{ "--series-bg": `url(${featured.poster})` } as React.CSSProperties}>
         <div className="series-hero-shade" />
         <div className="series-hero-copy">
@@ -191,6 +139,13 @@ useEffect(() => {
         </div>
         <div className="series-hero-bottom"><span>ТАНЫ ДУРТАЙ ЦУВРАЛУУД</span><span>KINOPLUS</span></div>
       </section>
+      ) : (
+        <section className="series-empty-hero">
+          <div className="series-eyebrow"><i /> KINOPLUS SERIES COLLECTION</div>
+          <h1>Цувралын сан</h1>
+          <p>Одоогоор цуврал нэмэгдээгүй байна.</p>
+        </section>
+      )}
 
       <section id="all-series" className="series-section">
         <div className="series-topline"><span>ТАНЫ СОНИРХОЛД</span><i /></div>
@@ -269,7 +224,44 @@ useEffect(() => {
               </div>
             </div>
             <p className="series-modal-description">{selectedSeries.description}</p>
-            <div className="series-coming">Энэ цувралын ангиуд удахгүй нэмэгдэнэ.</div>
+            <div className="series-episodes">
+              <h3>Ангиуд</h3>
+              {selectedSeries.episodes && selectedSeries.episodes.length > 0 ? (
+                Array.from(
+                  new Set(
+                    selectedSeries.episodes
+                      .map((episode) => Number(episode.seasonNumber) || 1)
+                      .sort((a, b) => a - b)
+                  )
+                ).map((seasonNumber) => (
+                  <section className="series-season" key={seasonNumber}>
+                    <h4>{seasonNumber}-р бүлэг</h4>
+                    <div className="series-episode-list">
+                      {selectedSeries.episodes!
+                        .filter((episode) => (Number(episode.seasonNumber) || 1) === seasonNumber)
+                        .sort((a, b) => a.episodeNumber - b.episodeNumber)
+                        .map((episode, index) => (
+                          <article className="series-episode" key={episode.id || `${seasonNumber}-${episode.episodeNumber}-${index}`}>
+                            <div className="series-episode-number">
+                              {String(episode.episodeNumber).padStart(2, "0")}
+                            </div>
+                            <div className="series-episode-copy">
+                              <strong>
+                                {episode.title?.trim() || `${episode.episodeNumber}-р анги`}
+                              </strong>
+                              <span>
+                                {episode.videoId?.trim() ? "Видео бүртгэлтэй" : "Видео ID дутуу"}
+                              </span>
+                            </div>
+                          </article>
+                        ))}
+                    </div>
+                  </section>
+                ))
+              ) : (
+                <div className="series-coming">Энэ цувралын анги одоогоор бүртгэгдээгүй байна.</div>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -357,6 +349,19 @@ useEffect(() => {
         .series-modal-head h2 { margin: 8px 0; font-size: 27px; }
         .series-modal-head p, .series-modal-description { color: #aeb3bd; font-size: 13px; line-height: 1.7; }
         .series-coming { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
+        .series-empty-hero { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 55px 20px; text-align: center; background: radial-gradient(ellipse at center, rgba(216,185,104,.10), transparent 60%), #090d18; }
+        .series-empty-hero h1 { margin: 8px 0 0; font-size: clamp(34px, 6vw, 58px); }
+        .series-empty-hero p { margin: 0; color: #aeb3bd; }
+        .series-episodes { margin-top: 24px; }
+        .series-episodes > h3 { margin: 0 0 15px; color: #e8cc82; font-size: 17px; }
+        .series-season { margin-top: 18px; }
+        .series-season h4 { margin: 0 0 10px; color: #f2dfaa; font-size: 14px; }
+        .series-episode-list { display: grid; gap: 9px; }
+        .series-episode { display: flex; align-items: center; gap: 13px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; background: rgba(255,255,255,.035); }
+        .series-episode-number { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 13px; font-weight: 900; }
+        .series-episode-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .series-episode-copy strong { color: #f1eee6; font-size: 13px; }
+        .series-episode-copy span { color: #9ca2ad; font-size: 11px; }
         @media (max-width: 1050px) { .series-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .series-feature-poster { right: 7%; width: 28vw; height: 390px; } }
         @media (max-width: 720px) {
           .series-header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; }
