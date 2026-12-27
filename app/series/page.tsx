@@ -462,33 +462,7 @@ export default function SeriesPage() {
           .series-episode-copy strong { font-size: 10px; line-height: 1.2; }
           .series-episode-copy span { font-size: 8px; }
         }
-        /* Гар утасны нэмэлт сайжруулалт */
-        @media (max-width: 720px) {
-          .series-header { gap: 9px; padding: 10px 13px; }
-          .series-logo { font-size: 25px; }
-          .series-nav { scrollbar-width: none; padding: 3px 0 5px; }
-          .series-nav::-webkit-scrollbar { display: none; }
-          .series-nav a { min-height: 34px; display: inline-flex; align-items: center; padding: 0 4px; white-space: nowrap; }
-          .series-search { flex: 1 1 145px; width: auto; max-width: 220px; min-height: 38px; }
-          .series-hero { min-height: 500px; }
-          .series-feature-poster { width: 105px; height: 155px; }
-          .series-actions { flex-wrap: wrap; gap: 9px; }
-          .series-primary, .series-secondary { min-height: 42px; padding: 0 16px; }
-          .series-grid { gap: 16px 10px; }
-          .series-poster { border-radius: 7px; }
-          .series-card-info { align-items: flex-start; }
-          .series-card-info h3 { white-space: normal; line-height: 1.35; }
-          .series-modal { padding: 0; }
-          .series-modal-box { min-height: 100dvh; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-          .series-close { position: sticky; top: max(4px, env(safe-area-inset-top)); }
-          .series-episode { min-height: 48px; }
-          .series-episode:focus-visible, .series-chip:focus-visible, .series-primary:focus-visible, .series-secondary:focus-visible { outline: 2px solid #f0d991; outline-offset: 2px; }
-        }
         @media (max-width: 380px) {
-          .series-header { padding-right: 10px; padding-left: 10px; }
-          .series-nav { gap: 9px; }
-          .series-nav a { font-size: 10px; }
-          .series-search { max-width: 175px; }
           .series-modal-box { padding-right: 10px; padding-left: 10px; }
           .series-episode-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
           .series-episode { padding: 5px; }
