@@ -418,6 +418,38 @@ useEffect(() => {
           .footer p { width: 100%; order: 3; }
         }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+        /* Mobile layout refresh */
+        @media (max-width: 720px) {
+          .site { overflow-x: clip; }
+          .header { position: sticky; top: 0; z-index: 80; }
+          .nav { overflow-x: auto; justify-content: flex-start; padding-bottom: 3px; scrollbar-width: none; }
+          .nav::-webkit-scrollbar { display: none; }
+          .nav a { flex: 0 0 auto; white-space: nowrap; }
+          .search-wrap { flex: 0 1 46%; min-width: 130px; }
+          .hero { min-height: 520px; }
+          .hero-kicker { margin-top: 150px; }
+          .hero-poster-frame { width: 108px; height: 160px; }
+          .movies-section { padding-left: 14px; padding-right: 14px; }
+          .movie-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 11px; }
+          .card-info { align-items: flex-start; }
+          .card-info h3 { font-size: 12px; }
+          .language-badge { padding: 4px 6px; font-size: 8px; }
+          .modal { align-items: flex-start; padding: 10px; }
+          .modal-content { max-height: calc(100dvh - 20px); padding: 17px 14px; }
+          .modal-heading { align-items: flex-start; gap: 12px; }
+          .modal-poster { width: 72px; }
+          .modal-heading h2 { font-size: 20px; overflow-wrap: anywhere; }
+          .player-source-switch { flex-wrap: wrap; }
+        }
+        @media (max-width: 380px) {
+          .header { padding-left: 12px; padding-right: 12px; }
+          .logo { font-size: 22px; }
+          .search-wrap { min-width: 118px; }
+          .nav a { font-size: 10px; }
+          .movie-grid { gap: 15px 9px; }
+        }
+
       `}</style>
     </main>
   );
