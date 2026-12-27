@@ -65,7 +65,7 @@ const emptyMovieForm = {
 
 const createEmptySeries = (): Series => ({
   title: "",
-  year: new Date().getFullYear(),
+  year: 2026,
   genre: "Драм",
   seasons: 1,
   poster: "",
