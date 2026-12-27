@@ -86,13 +86,6 @@ function genreLabel(genre: string) {
 
 export default function Home() {
   const [showWelcome, setShowWelcome] = useState(true);
-
-  // Угтах анимэйшнийг 3 секундын дараа автоматаар хаана.
-  useEffect(() => {
-    if (!showWelcome) return;
-    const timer = window.setTimeout(() => setShowWelcome(false), 3000);
-    return () => window.clearTimeout(timer);
-  }, [showWelcome]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [movieList, setMovieList] = useState<Movie[]>(movies);
@@ -133,45 +126,22 @@ useEffect(() => {
     });
  }, [search, activeCategory, movieList]);
 
-  if (showWelcome) {
-    return (
-      <main className="welcome-page">
+  return (
+    <main className="site">
+      {showWelcome && (
         <section className="welcome-intro" aria-label="KINOplus танилцуулга">
+          <button type="button" className="welcome-close" onClick={() => setShowWelcome(false)} aria-label="Угтах хуудсыг хаах">×</button>
+          <div className="welcome-glow" />
           <div className="welcome-inner">
             <span className="welcome-overline">ТАНЫ КИНО ЕРТӨНЦӨД ТАВТАЙ МОРИЛ</span>
             <h1>KINO<span>plus</span></h1>
             <p className="welcome-title">Монгол хэлээр кино үзэх сайт</p>
             <p className="welcome-copy">Дуртай кино, цувралаа нэг дороос. Кино ертөнцийн шинэ аяллаа эндээс эхлүүлээрэй.</p>
+            <button type="button" className="welcome-cta" onClick={() => setShowWelcome(false)}>КИНО ҮЗЭХ <span>→</span></button>
           </div>
           <div className="welcome-side-note">MOVIES · SERIES · ENTERTAINMENT</div>
         </section>
-        <style jsx global>{`
-          html, body { margin: 0; min-height: 100%; background: #070912; }
-          .welcome-page { position: fixed; z-index: 2147483000; inset: 0; width: 100%; min-height: 100dvh; overflow: hidden; background: #070912; }
-          .welcome-intro { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 30px 20px; text-align: center; background: radial-gradient(ellipse at 50% 50%, rgba(213,42,128,.16), transparent 34%), radial-gradient(ellipse at 50% 100%, rgba(210,174,87,.09), transparent 50%), linear-gradient(145deg, #090b16 0%, #05060c 55%, #101020 100%); animation: introFadeOut 3s ease-in forwards; }
-          .welcome-intro::before { content: ''; position: absolute; width: min(72vw, 520px); aspect-ratio: 1; border: 1px solid rgba(230,190,105,.12); border-radius: 50%; box-shadow: 0 0 70px rgba(211,42,128,.08), inset 0 0 70px rgba(211,42,128,.04); animation: orbitPulse 2.4s ease-in-out infinite; }
-          .welcome-intro::after { content: ''; position: absolute; width: min(48vw, 330px); aspect-ratio: 1; border: 1px solid rgba(215,50,130,.13); border-radius: 50%; animation: orbitPulse 2.4s ease-in-out .25s infinite reverse; }
-          .welcome-inner { position: relative; z-index: 2; width: 100%; max-width: 760px; animation: logoReveal 1.25s cubic-bezier(.2,.75,.25,1) both; }
-          .welcome-overline { display: block; margin-bottom: 17px; color: #e7c778; font-size: clamp(8px, 1.5vw, 10px); font-weight: 800; letter-spacing: clamp(2px, .55vw, 5px); text-shadow: 0 0 14px rgba(230,195,108,.35); }
-          .welcome-inner h1 { margin: 0; color: #fff; font-size: clamp(58px, 12vw, 104px); font-weight: 950; font-style: italic; letter-spacing: -6px; line-height: 1; text-shadow: 0 0 12px rgba(255,255,255,.28), 0 0 36px rgba(218,47,132,.34); animation: logoGlow 1.8s ease-in-out infinite alternate; }
-          .welcome-inner h1 span { color: #e8c66f; text-shadow: 0 0 12px rgba(232,198,111,.65), 0 0 32px rgba(232,198,111,.3); }
-          .welcome-title { margin: 22px 0 0; color: #f7f0df; font-size: clamp(16px, 3vw, 24px); font-weight: 750; letter-spacing: .2px; opacity: 0; animation: textReveal .7s ease .55s forwards; }
-          .welcome-copy { margin: 12px auto 0; max-width: 520px; color: #aeb2c1; font-size: clamp(10px, 1.8vw, 13px); line-height: 1.8; letter-spacing: 2.5px; opacity: 0; animation: textReveal .7s ease .85s forwards; }
-          .welcome-side-note { position: absolute; z-index: 2; right: 20px; bottom: 18px; color: rgba(222,190,112,.48); font-size: 8px; font-weight: 800; letter-spacing: 3px; opacity: 0; animation: textReveal .5s ease 1s forwards; }
-          @keyframes logoReveal { from { opacity: 0; transform: scale(.82); filter: blur(12px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
-          @keyframes textReveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-          @keyframes logoGlow { from { filter: brightness(.9); } to { filter: brightness(1.2); } }
-          @keyframes orbitPulse { 0%,100% { transform: scale(.92); opacity: .35; } 50% { transform: scale(1.06); opacity: .8; } }
-          @keyframes introFadeOut { 0%,78% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-          @media (max-width: 600px) { .welcome-inner h1 { letter-spacing: -3px; } .welcome-overline { letter-spacing: 2px; } .welcome-copy { letter-spacing: 1.5px; } }
-          @media (prefers-reduced-motion: reduce) { .welcome-intro, .welcome-inner, .welcome-inner h1, .welcome-title, .welcome-copy, .welcome-side-note { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
-        `}</style>
-      </main>
-    );
-  }
-
-  return (
-    <main className="site">
+      )}
       <header className="header">
         <a href="#home" className="logo" aria-label="KINOplus нүүр хуудас">
           KINO<span>plus</span>
@@ -301,10 +271,11 @@ useEffect(() => {
               <>
                 {selectedMovie.videoId?.trim() && selectedMovie.abyssUrl?.trim() && (
                   <div className="player-source-switch" aria-label="Видео эх сурвалж сонгох">
-                    <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Bunny Stream</button>
-                    <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Abyss Player</button>
+                    <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Тоглуулагч 1</button>
+                    <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Тоглуулагч 2</button>
                   </div>
                 )}
+                <p className="player-help">Play товч дарахад сурталчилгаа гарвал сурталчилгааны цонхыг хаагаад Play товчийг дахин дарж үзээрэй.</p>
                 <iframe
                   src={playerSource === "abyss" && selectedMovie.abyssUrl?.trim()
                     ? selectedMovie.abyssUrl.trim()
@@ -341,6 +312,10 @@ useEffect(() => {
         .welcome-inner h1 span { color: #e6c36c; }
         .welcome-title { margin: 10px 0 8px; color: #f4ead0; font-size: clamp(19px, 3vw, 26px); font-weight: 700; }
         .welcome-copy { margin: 0 auto; max-width: 520px; color: #aeb3bd; font-size: 13px; line-height: 1.8; }
+        .welcome-close { position: absolute; z-index: 9999; top: 22px; pointer-events: auto; right: 26px; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; color: #fff; background: rgba(255,255,255,.08); font-size: 32px; line-height: 1; cursor: pointer; transition: .2s; }
+        .welcome-close:hover { color: #17130a; background: #e6c36c; border-color: #e6c36c; }
+        .welcome-cta { display: inline-flex; align-items: center; gap: 18px; margin-top: 22px; padding: 12px 21px; border: 1px solid rgba(231,199,119,.7); border-radius: 3px; color: #17130a; background: linear-gradient(135deg,#f0d991,#c59b49); font-size: 11px; font-weight: 900; letter-spacing: 1px; text-decoration: none; box-shadow: 0 8px 28px rgba(190,150,65,.16); transition: transform .2s, box-shadow .2s; }
+        .welcome-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(190,150,65,.25); }
         .welcome-side-note { position: absolute; right: 22px; bottom: 18px; color: rgba(216,185,104,.42); font-size: 8px; font-weight: 800; letter-spacing: 2px; }
         .header { position: sticky; top: 0; z-index: 1000; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(12,15,24,.68); border-bottom: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
         .logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
@@ -445,10 +420,12 @@ useEffect(() => {
         .player-source-switch { display: flex; gap: 8px; margin-top: 18px; }
         .player-source-switch button { padding: 9px 14px; border: 1px solid rgba(216,185,104,.35); border-radius: 4px; color: #d8c38e; background: #171d2a; cursor: pointer; font-size: 11px; }
         .player-source-switch button.active { color: #17130a; background: #d8b968; border-color: #d8b968; }
+        .player-help { margin: 9px 0 0; color: #9299a7; font-size: 11px; line-height: 1.5; }
         .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 18px; border: 0; border-radius: 4px; background: #05070b; }
         .coming-soon { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
         @media (max-width: 1050px) { .movie-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hero-poster-frame { right: 7%; width: 28vw; height: 390px; } }
         @media (max-width: 720px) {
+          .welcome-close { top: 14px; right: 14px; width: 40px; height: 40px; }
           .welcome-intro { min-height: 300px; padding: 42px 20px 38px; }
           .welcome-inner h1 { letter-spacing: -2px; }
           .welcome-copy { font-size: 12px; }
