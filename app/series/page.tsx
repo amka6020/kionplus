@@ -48,6 +48,7 @@ export default function SeriesPage() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
+  const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [series, setSeries] = useState<Series[]>(seriesList);
   const [featured, setFeatured] = useState<Series | null>(null);
 
@@ -212,9 +213,9 @@ export default function SeriesPage() {
       </footer>
 
       {selectedSeries && (
-        <div className="series-modal" onClick={() => setSelectedSeries(null)}>
+        <div className="series-modal" onClick={() => { setSelectedSeries(null); setSelectedEpisode(null); }}>
           <div className="series-modal-box" onClick={(event) => event.stopPropagation()}>
-            <button className="series-close" onClick={() => setSelectedSeries(null)} aria-label="Хаах">✕</button>
+            <button className="series-close" onClick={() => { setSelectedSeries(null); setSelectedEpisode(null); }} aria-label="Хаах">✕</button>
             <div className="series-modal-head">
               <img src={selectedSeries.poster} alt={selectedSeries.title} />
               <div>
@@ -241,7 +242,13 @@ export default function SeriesPage() {
                         .filter((episode) => (Number(episode.seasonNumber) || 1) === seasonNumber)
                         .sort((a, b) => a.episodeNumber - b.episodeNumber)
                         .map((episode, index) => (
-                          <article className="series-episode" key={episode.id || `${seasonNumber}-${episode.episodeNumber}-${index}`}>
+                          <button
+                            type="button"
+                            className={`series-episode ${selectedEpisode?.id === episode.id ? "selected" : ""}`}
+                            key={episode.id || `${seasonNumber}-${episode.episodeNumber}-${index}`}
+                            onClick={() => setSelectedEpisode(episode)}
+                            disabled={!episode.videoId?.trim()}
+                          >
                             <div className="series-episode-number">
                               {String(episode.episodeNumber).padStart(2, "0")}
                             </div>
@@ -250,16 +257,28 @@ export default function SeriesPage() {
                                 {episode.title?.trim() || `${episode.episodeNumber}-р анги`}
                               </strong>
                               <span>
-                                {episode.videoId?.trim() ? "Видео бүртгэлтэй" : "Видео ID дутуу"}
+                                {episode.videoId?.trim() ? "▶ Видео үзэх" : "Видео ID дутуу"}
                               </span>
                             </div>
-                          </article>
+                          </button>
                         ))}
                     </div>
                   </section>
                 ))
               ) : (
                 <div className="series-coming">Энэ цувралын анги одоогоор бүртгэгдээгүй байна.</div>
+              )}
+              {selectedEpisode?.videoId?.trim() && (
+                <div className="series-player-wrap">
+                  <h3>{selectedEpisode.title?.trim() || `${selectedEpisode.episodeNumber}-р анги`}</h3>
+                  <iframe
+                    src={`https://iframe.mediadelivery.net/embed/841831/${selectedEpisode.videoId.trim()}`}
+                    className="series-video-player"
+                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    title={`${selectedSeries.title} ${selectedEpisode.episodeNumber}-р анги`}
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -357,7 +376,12 @@ export default function SeriesPage() {
         .series-season { margin-top: 18px; }
         .series-season h4 { margin: 0 0 10px; color: #f2dfaa; font-size: 14px; }
         .series-episode-list { display: grid; gap: 9px; }
-        .series-episode { display: flex; align-items: center; gap: 13px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; background: rgba(255,255,255,.035); }
+        .series-episode { display: flex; width: 100%; align-items: center; gap: 13px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; color: inherit; text-align: left; background: rgba(255,255,255,.035); cursor: pointer; }
+        .series-episode:disabled { opacity: .55; cursor: not-allowed; }
+        .series-episode.selected { border-color: #d8b968; background: rgba(216,185,104,.10); }
+        .series-player-wrap { margin-top: 22px; }
+        .series-player-wrap h3 { color: #e8cc82; font-size: 16px; }
+        .series-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; }
         .series-episode-number { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 13px; font-weight: 900; }
         .series-episode-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
         .series-episode-copy strong { color: #f1eee6; font-size: 13px; }
