@@ -377,9 +377,9 @@ export default function SeriesPage() {
         .series-footer .series-logo { font-size: 23px; }
         .series-footer p { color: #707580; font-size: 11px; }
         .series-footer > a:last-child { color: #c9ad6a; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-decoration: none; }
-        .series-modal { position: fixed; z-index: 1100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); }
-        .series-modal-box { position: relative; width: 100%; max-width: 720px; padding: 28px; border: 1px solid rgba(216,185,104,.35); border-radius: 7px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); }
-        .series-close { position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; color: white; background: #252b37; cursor: pointer; }
+        .series-modal { position: fixed; z-index: 1100; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; overscroll-behavior: contain; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); }
+        .series-modal-box { position: relative; width: 100%; max-width: 720px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 22px 26px 26px; border: 1px solid rgba(216,185,104,.35); border-radius: 9px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); scrollbar-width: thin; scrollbar-color: rgba(216,185,104,.45) transparent; }
+        .series-close { position: sticky; top: 0; z-index: 20; display: grid; place-items: center; float: right; width: 38px; height: 38px; margin: -8px -10px -30px 0; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; color: #fff; background: rgba(37,43,55,.96); box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; font-size: 20px; }
         .series-modal-head { display: flex; align-items: center; gap: 20px; padding-right: 35px; }
         .series-modal-head img { width: 95px; border-radius: 3px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
         .series-modal-head span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
@@ -389,12 +389,12 @@ export default function SeriesPage() {
         .series-empty-hero { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 55px 20px; text-align: center; background: radial-gradient(ellipse at center, rgba(216,185,104,.10), transparent 60%), #090d18; }
         .series-empty-hero h1 { margin: 8px 0 0; font-size: clamp(34px, 6vw, 58px); }
         .series-empty-hero p { margin: 0; color: #aeb3bd; }
-        .series-episodes { margin-top: 24px; }
-        .series-episodes > h3 { margin: 0 0 15px; color: #e8cc82; font-size: 17px; }
-        .series-season { margin-top: 18px; }
-        .series-season h4 { margin: 0 0 10px; color: #f2dfaa; font-size: 14px; }
-        .series-episode-list { display: grid; gap: 9px; }
-        .series-episode { display: flex; width: 100%; align-items: center; gap: 13px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; color: inherit; text-align: left; background: rgba(255,255,255,.035); cursor: pointer; }
+        .series-episodes { margin-top: 18px; }
+        .series-episodes > h3 { margin: 0 0 10px; color: #e8cc82; font-size: 16px; }
+        .series-season { margin-top: 12px; }
+        .series-season h4 { margin: 0 0 7px; color: #f2dfaa; font-size: 13px; }
+        .series-episode-list { display: grid; gap: 6px; }
+        .series-episode { display: flex; width: 100%; min-height: 54px; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; color: inherit; text-align: left; background: rgba(255,255,255,.035); cursor: pointer; }
         .series-episode:disabled { opacity: .55; cursor: not-allowed; }
         .series-episode.selected { border-color: #d8b968; background: rgba(216,185,104,.10); }
         .series-player-wrap { margin-top: 22px; }
@@ -403,12 +403,18 @@ export default function SeriesPage() {
         .series-player-source-switch button { padding: 9px 14px; border: 1px solid rgba(216,185,104,.35); border-radius: 4px; color: #d8c38e; background: #171d2a; cursor: pointer; font-size: 11px; }
         .series-player-source-switch button.active { color: #17130a; background: #d8b968; border-color: #d8b968; }
         .series-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; }
-        .series-episode-number { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 13px; font-weight: 900; }
-        .series-episode-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .series-episode-number { display: grid; flex: 0 0 32px; width: 32px; height: 32px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 13px; font-weight: 900; }
+        .series-episode-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .series-episode-copy strong { color: #f1eee6; font-size: 13px; }
         .series-episode-copy span { color: #9ca2ad; font-size: 11px; }
         @media (max-width: 1050px) { .series-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .series-feature-poster { right: 7%; width: 28vw; height: 390px; } }
         @media (max-width: 720px) {
+          .series-modal { padding: 8px; }
+          .series-modal-box { max-height: calc(100dvh - 16px); padding: 16px 14px 18px; }
+          .series-modal-head { gap: 12px; }
+          .series-modal-head img { width: 70px; }
+          .series-modal-head h2 { font-size: 20px; }
+          .series-modal-description { font-size: 12px; line-height: 1.5; }
           .series-header { min-height: auto; flex-wrap: wrap; gap: 13px; padding: 13px 18px; }
           .series-logo { font-size: 25px; }
           .series-nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
