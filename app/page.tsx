@@ -85,6 +85,14 @@ function genreLabel(genre: string) {
 }
 
 export default function Home() {
+  const [showWelcome, setShowWelcome] = useState(true);
+
+  // Угтах анимэйшнийг 3 секундын дараа автоматаар хаана.
+  useEffect(() => {
+    if (!showWelcome) return;
+    const timer = window.setTimeout(() => setShowWelcome(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [showWelcome]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [movieList, setMovieList] = useState<Movie[]>(movies);
@@ -125,19 +133,45 @@ useEffect(() => {
     });
  }, [search, activeCategory, movieList]);
 
+  if (showWelcome) {
+    return (
+      <main className="welcome-page">
+        <section className="welcome-intro" aria-label="KINOplus танилцуулга">
+          <div className="welcome-inner">
+            <span className="welcome-overline">ТАНЫ КИНО ЕРТӨНЦӨД ТАВТАЙ МОРИЛ</span>
+            <h1>KINO<span>plus</span></h1>
+            <p className="welcome-title">Монгол хэлээр кино үзэх сайт</p>
+            <p className="welcome-copy">Дуртай кино, цувралаа нэг дороос. Кино ертөнцийн шинэ аяллаа эндээс эхлүүлээрэй.</p>
+          </div>
+          <div className="welcome-side-note">MOVIES · SERIES · ENTERTAINMENT</div>
+        </section>
+        <style jsx global>{`
+          html, body { margin: 0; min-height: 100%; background: #070912; }
+          .welcome-page { position: fixed; z-index: 2147483000; inset: 0; width: 100%; min-height: 100dvh; overflow: hidden; background: #070912; }
+          .welcome-intro { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 30px 20px; text-align: center; background: radial-gradient(ellipse at 50% 50%, rgba(213,42,128,.16), transparent 34%), radial-gradient(ellipse at 50% 100%, rgba(210,174,87,.09), transparent 50%), linear-gradient(145deg, #090b16 0%, #05060c 55%, #101020 100%); animation: introFadeOut 3s ease-in forwards; }
+          .welcome-intro::before { content: ''; position: absolute; width: min(72vw, 520px); aspect-ratio: 1; border: 1px solid rgba(230,190,105,.12); border-radius: 50%; box-shadow: 0 0 70px rgba(211,42,128,.08), inset 0 0 70px rgba(211,42,128,.04); animation: orbitPulse 2.4s ease-in-out infinite; }
+          .welcome-intro::after { content: ''; position: absolute; width: min(48vw, 330px); aspect-ratio: 1; border: 1px solid rgba(215,50,130,.13); border-radius: 50%; animation: orbitPulse 2.4s ease-in-out .25s infinite reverse; }
+          .welcome-inner { position: relative; z-index: 2; width: 100%; max-width: 760px; animation: logoReveal 1.25s cubic-bezier(.2,.75,.25,1) both; }
+          .welcome-overline { display: block; margin-bottom: 17px; color: #e7c778; font-size: clamp(8px, 1.5vw, 10px); font-weight: 800; letter-spacing: clamp(2px, .55vw, 5px); text-shadow: 0 0 14px rgba(230,195,108,.35); }
+          .welcome-inner h1 { margin: 0; color: #fff; font-size: clamp(58px, 12vw, 104px); font-weight: 950; font-style: italic; letter-spacing: -6px; line-height: 1; text-shadow: 0 0 12px rgba(255,255,255,.28), 0 0 36px rgba(218,47,132,.34); animation: logoGlow 1.8s ease-in-out infinite alternate; }
+          .welcome-inner h1 span { color: #e8c66f; text-shadow: 0 0 12px rgba(232,198,111,.65), 0 0 32px rgba(232,198,111,.3); }
+          .welcome-title { margin: 22px 0 0; color: #f7f0df; font-size: clamp(16px, 3vw, 24px); font-weight: 750; letter-spacing: .2px; opacity: 0; animation: textReveal .7s ease .55s forwards; }
+          .welcome-copy { margin: 12px auto 0; max-width: 520px; color: #aeb2c1; font-size: clamp(10px, 1.8vw, 13px); line-height: 1.8; letter-spacing: 2.5px; opacity: 0; animation: textReveal .7s ease .85s forwards; }
+          .welcome-side-note { position: absolute; z-index: 2; right: 20px; bottom: 18px; color: rgba(222,190,112,.48); font-size: 8px; font-weight: 800; letter-spacing: 3px; opacity: 0; animation: textReveal .5s ease 1s forwards; }
+          @keyframes logoReveal { from { opacity: 0; transform: scale(.82); filter: blur(12px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+          @keyframes textReveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+          @keyframes logoGlow { from { filter: brightness(.9); } to { filter: brightness(1.2); } }
+          @keyframes orbitPulse { 0%,100% { transform: scale(.92); opacity: .35; } 50% { transform: scale(1.06); opacity: .8; } }
+          @keyframes introFadeOut { 0%,78% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+          @media (max-width: 600px) { .welcome-inner h1 { letter-spacing: -3px; } .welcome-overline { letter-spacing: 2px; } .welcome-copy { letter-spacing: 1.5px; } }
+          @media (prefers-reduced-motion: reduce) { .welcome-intro, .welcome-inner, .welcome-inner h1, .welcome-title, .welcome-copy, .welcome-side-note { animation-duration: .01ms !important; animation-delay: 0ms !important; } }
+        `}</style>
+      </main>
+    );
+  }
+
   return (
     <main className="site">
-      <section className="welcome-intro" aria-label="KINOplus танилцуулга">
-        <div className="welcome-glow" />
-        <div className="welcome-inner">
-          <span className="welcome-overline">ТАНЫ КИНО ЕРТӨНЦӨД ТАВТАЙ МОРИЛ</span>
-          <h1>KINO<span>plus</span></h1>
-          <p className="welcome-title">Монгол хэлээр кино үзэх сайт</p>
-          <p className="welcome-copy">Дуртай кино, цувралаа нэг дороос. Кино ертөнцийн шинэ аяллаа эндээс эхлүүлээрэй.</p>
-          <a className="welcome-cta" href="#movies">КИНО ҮЗЭХ <span>→</span></a>
-        </div>
-        <div className="welcome-side-note">MOVIES · SERIES · ENTERTAINMENT</div>
-      </section>
       <header className="header">
         <a href="#home" className="logo" aria-label="KINOplus нүүр хуудас">
           KINO<span>plus</span>
@@ -297,7 +331,7 @@ useEffect(() => {
         body { margin: 0; background: #080a10; color: #f7f5ef; font-family: Arial, Helvetica, sans-serif; }
         button, input { font: inherit; }
         .site { min-height: 100vh; overflow-x: clip; background: #080a10; }
-        .welcome-intro { position: relative; isolation: isolate; min-height: 330px; display: grid; place-items: center; overflow: hidden; padding: 52px 24px 46px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(205,166,82,.18), transparent 58%), linear-gradient(135deg, #101725 0%, #080a10 55%, #171321 100%); border-bottom: 1px solid rgba(216,185,104,.2); }
+        .welcome-intro { position: fixed; z-index: 5000; inset: 0; isolation: isolate; min-height: 100vh; display: grid; place-items: center; overflow: hidden; padding: 52px 24px 46px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(205,166,82,.18), transparent 58%), linear-gradient(135deg, #101725 0%, #080a10 55%, #171321 100%); border-bottom: 1px solid rgba(216,185,104,.2); }
         .welcome-intro::before, .welcome-intro::after { content: ""; position: absolute; z-index: -1; width: 280px; height: 280px; border: 1px solid rgba(216,185,104,.12); border-radius: 50%; }
         .welcome-intro::before { left: -120px; top: -150px; box-shadow: 0 0 0 35px rgba(216,185,104,.025), 0 0 0 70px rgba(216,185,104,.018); }
         .welcome-intro::after { right: -130px; bottom: -190px; box-shadow: 0 0 0 35px rgba(216,185,104,.025), 0 0 0 70px rgba(216,185,104,.018); }
@@ -307,8 +341,6 @@ useEffect(() => {
         .welcome-inner h1 span { color: #e6c36c; }
         .welcome-title { margin: 10px 0 8px; color: #f4ead0; font-size: clamp(19px, 3vw, 26px); font-weight: 700; }
         .welcome-copy { margin: 0 auto; max-width: 520px; color: #aeb3bd; font-size: 13px; line-height: 1.8; }
-        .welcome-cta { display: inline-flex; align-items: center; gap: 18px; margin-top: 22px; padding: 12px 21px; border: 1px solid rgba(231,199,119,.7); border-radius: 3px; color: #17130a; background: linear-gradient(135deg,#f0d991,#c59b49); font-size: 11px; font-weight: 900; letter-spacing: 1px; text-decoration: none; box-shadow: 0 8px 28px rgba(190,150,65,.16); transition: transform .2s, box-shadow .2s; }
-        .welcome-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(190,150,65,.25); }
         .welcome-side-note { position: absolute; right: 22px; bottom: 18px; color: rgba(216,185,104,.42); font-size: 8px; font-weight: 800; letter-spacing: 2px; }
         .header { position: sticky; top: 0; z-index: 1000; min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 15px 6%; background: rgba(12,15,24,.68); border-bottom: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); box-shadow: 0 8px 28px rgba(0,0,0,.12); }
         .logo { flex-shrink: 0; color: #fff; font-size: 30px; font-style: italic; font-weight: 900; letter-spacing: -1.5px; text-decoration: none; }
