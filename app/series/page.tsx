@@ -469,44 +469,6 @@ export default function SeriesPage() {
           .series-episode-copy strong { font-size: 9px; }
         }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-
-        /* Mobile layout refresh */
-        @media (max-width: 720px) {
-          .series-site { overflow-x: clip; }
-          .series-header { position: sticky; top: 0; z-index: 80; }
-          .series-nav { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-          .series-nav::-webkit-scrollbar { display: none; }
-          .series-nav a { flex: 0 0 auto; white-space: nowrap; }
-          .series-search { flex: 0 1 46%; min-width: 130px; }
-          .series-empty-hero {
-            min-height: 175px; gap: 8px;
-            padding: 28px 16px;
-            background: radial-gradient(ellipse at center, rgba(216,185,104,.07), transparent 65%), #090d18;
-          }
-          .series-empty-hero h1 { margin: 4px 0; font-size: clamp(29px, 8vw, 40px); }
-          .series-empty-hero p { font-size: 12px; line-height: 1.5; }
-          .series-section { padding: 30px 14px 42px; }
-          .series-heading { align-items: flex-start; flex-wrap: wrap; }
-          .series-heading h2 { font-size: 28px; }
-          .series-categories { display: flex; flex-wrap: wrap; }
-          .series-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 10px; }
-          .series-card-info h3 { font-size: 12px; }
-          .series-modal { padding: 8px; }
-          .series-modal-box { max-height: calc(100dvh - 16px); padding: 17px 13px; }
-          .series-modal-head { align-items: flex-start; gap: 12px; }
-          .series-modal-head img { width: 72px; }
-          .series-modal-head h2 { font-size: 20px; overflow-wrap: anywhere; }
-          .series-episode-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
-          .series-player-source-switch { flex-wrap: wrap; }
-        }
-        @media (max-width: 380px) {
-          .series-header { padding-left: 11px; padding-right: 11px; }
-          .series-logo { font-size: 22px; }
-          .series-search { min-width: 118px; }
-          .series-nav a { font-size: 10px; }
-          .series-grid { gap: 14px 8px; }
-        }
-
       `}</style>
     </main>
   );
