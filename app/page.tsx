@@ -8,6 +8,7 @@ type Movie = {
   genre: string;
   poster: string;
   videoId?: string;
+  abyssUrl?: string;
   language?: string;
   description?: string;
   mongolianAudio?: boolean;
@@ -104,6 +105,12 @@ useEffect(() => {
   }
 }, []);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [playerSource, setPlayerSource] = useState<"bunny" | "abyss">("bunny");
+
+  useEffect(() => {
+    if (!selectedMovie) return;
+    setPlayerSource(selectedMovie.videoId?.trim() ? "bunny" : "abyss");
+  }, [selectedMovie]);
   const [featuredMovie, setFeaturedMovie] = useState<Movie>(movies[0]);
 
   const filtered = useMemo(() => {
@@ -245,14 +252,27 @@ useEffect(() => {
               <div><span className="gold-label">KINOPLUS CINEMA</span><h2>{selectedMovie.title}</h2><p>{selectedMovie.year} · {genreLabel(selectedMovie.genre)}</p></div>
             </div>
             <p className="modal-description">{selectedMovie.description}</p>
-            {selectedMovie.videoId ? (
-              <iframe
-                src={`https://iframe.mediadelivery.net/embed/841831/${selectedMovie.videoId}`}
-                className="video-player"
-                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                title={`${selectedMovie.title} видео тоглуулагч`}
-              />
+            {(selectedMovie.videoId?.trim() || selectedMovie.abyssUrl?.trim()) ? (
+              <>
+                {selectedMovie.videoId?.trim() && selectedMovie.abyssUrl?.trim() && (
+                  <div className="player-source-switch" aria-label="Видео эх сурвалж сонгох">
+                    <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Bunny Stream</button>
+                    <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Abyss Player</button>
+                  </div>
+                )}
+                <iframe
+                  src={playerSource === "abyss" && selectedMovie.abyssUrl?.trim()
+                    ? selectedMovie.abyssUrl.trim()
+                    : selectedMovie.videoId?.trim()
+                      ? `https://iframe.mediadelivery.net/embed/841831/${selectedMovie.videoId.trim()}`
+                      : selectedMovie.abyssUrl!.trim()}
+                  className="video-player"
+                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  title={`${selectedMovie.title} видео тоглуулагч`}
+                />
+              </>
             ) : (
               <p className="coming-soon">Энэ киноны видео удахгүй нэмэгдэнэ.</p>
             )}
@@ -366,6 +386,9 @@ useEffect(() => {
         .modal-heading .gold-label { font-size: 9px; }
         .modal-heading h2 { margin: 8px 0; font-size: 27px; }
         .modal-heading p, .modal-description { color: #aeb3bd; font-size: 13px; line-height: 1.7; }
+        .player-source-switch { display: flex; gap: 8px; margin-top: 18px; }
+        .player-source-switch button { padding: 9px 14px; border: 1px solid rgba(216,185,104,.35); border-radius: 4px; color: #d8c38e; background: #171d2a; cursor: pointer; font-size: 11px; }
+        .player-source-switch button.active { color: #17130a; background: #d8b968; border-color: #d8b968; }
         .video-player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 18px; border: 0; border-radius: 4px; background: #05070b; }
         .coming-soon { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
         @media (max-width: 1050px) { .movie-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hero-poster-frame { right: 7%; width: 28vw; height: 390px; } }

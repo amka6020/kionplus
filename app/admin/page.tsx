@@ -8,6 +8,7 @@ type Movie = {
   genre: string;
   poster: string;
   videoId: string;
+  abyssUrl?: string;
   mongolianAudio?: boolean;
   mongolianSubtitle?: boolean;
 };
@@ -18,6 +19,7 @@ type Episode = {
   episodeNumber: number;
   title: string;
   videoId: string;
+  abyssUrl?: string;
 };
 
 type Series = {
@@ -59,6 +61,7 @@ const emptyMovieForm = {
   genre: "Hollywood",
   poster: "",
   videoId: "",
+  abyssUrl: "",
   mongolianAudio: false,
   mongolianSubtitle: false,
 };
@@ -199,12 +202,18 @@ export default function AdminPage() {
       return;
     }
 
+    if (movieForm.abyssUrl.trim() && !/^https?:\/\//i.test(movieForm.abyssUrl.trim())) {
+      showNotice("Abyss Player URL http:// эсвэл https:// гэж эхэлсэн байх ёстой.");
+      return;
+    }
+
     const movie: Movie = {
       ...movieForm,
       title: movieForm.title.trim(),
       year: movieForm.year.trim(),
       poster: movieForm.poster.trim(),
       videoId: movieForm.videoId.trim(),
+      abyssUrl: movieForm.abyssUrl.trim(),
     };
 
     if (editingMovieIndex !== null) {
@@ -229,6 +238,7 @@ export default function AdminPage() {
       genre: movie.genre,
       poster: movie.poster,
       videoId: movie.videoId,
+      abyssUrl: movie.abyssUrl ?? "",
       mongolianAudio: movie.mongolianAudio ?? false,
       mongolianSubtitle: movie.mongolianSubtitle ?? false,
     });
@@ -261,6 +271,7 @@ export default function AdminPage() {
             episodeNumber: nextEpisode,
             title: "",
             videoId: "",
+            abyssUrl: "",
           },
         ],
       };
@@ -298,12 +309,17 @@ export default function AdminPage() {
       return;
     }
 
+    if (seriesForm.episodes.some((episode) => episode.abyssUrl?.trim() && !/^https?:\/\//i.test(episode.abyssUrl.trim()))) {
+      showNotice("Анги бүрийн Abyss Player URL http:// эсвэл https:// гэж эхэлсэн байх ёстой.");
+      return;
+    }
+
     const normalizedSeries: Series = {
       ...seriesForm,
       title: seriesForm.title.trim(),
       poster: seriesForm.poster.trim(),
       seasons: Math.max(1, Number(seriesForm.seasons) || 1),
-      episodes: [...seriesForm.episodes].sort(
+      episodes: [...seriesForm.episodes].map((episode) => ({ ...episode, videoId: episode.videoId.trim(), abyssUrl: (episode.abyssUrl ?? "").trim() })).sort(
         (a, b) => a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber
       ),
     };
@@ -554,7 +570,11 @@ export default function AdminPage() {
                       Bunny Stream Video ID
                       <input value={movieForm.videoId} onChange={(e) => setMovieForm({ ...movieForm, videoId: e.target.value })} placeholder="Видео ID оруулна уу" />
                     </label>
-                    <p className="hint">Видео ID байхгүй бол хоосон үлдээж болно.</p>
+                       <label>
+                         Abyss Player URL
+                         <input value={movieForm.abyssUrl} onChange={(e) => setMovieForm({ ...movieForm, abyssUrl: e.target.value })} placeholder="https://player.abyssplayer.com/..." />
+                       </label>
+                    <p className="hint">Bunny Stream Video ID эсвэл Abyss Player URL-ийн аль нэгийг оруулж болно. Хоёуланг нь оруулбал үзэгч тоглуулагчаас сонгоно.</p>
 
                     <div className="form-actions">
                       <button className="gold-button" onClick={saveMovie}>
@@ -774,6 +794,10 @@ export default function AdminPage() {
                               Bunny Stream Video ID
                               <input value={episode.videoId} placeholder="Энэ ангийн Video ID" onChange={(e) => updateEpisode(episode.id, "videoId", e.target.value)} />
                             </label>
+                             <label>
+                               Abyss Player URL
+                               <input value={episode.abyssUrl ?? ""} placeholder="https://player.abyssplayer.com/..." onChange={(e) => updateEpisode(episode.id, "abyssUrl", e.target.value)} />
+                             </label>
                             <button type="button" className="ghost-button" onClick={() => deleteEpisode(episode.id)}>🗑️ Энэ ангийг устгах</button>
                           </div>
                         ))

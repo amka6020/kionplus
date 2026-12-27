@@ -8,6 +8,7 @@ type Episode = {
   episodeNumber: number;
   title: string;
   videoId: string;
+  abyssUrl?: string;
 };
 
 type Series = {
@@ -49,6 +50,12 @@ export default function SeriesPage() {
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
+  const [playerSource, setPlayerSource] = useState<"bunny" | "abyss">("bunny");
+
+  useEffect(() => {
+    if (!selectedEpisode) return;
+    setPlayerSource(selectedEpisode.videoId?.trim() ? "bunny" : "abyss");
+  }, [selectedEpisode]);
   const [series, setSeries] = useState<Series[]>(seriesList);
   const [featured, setFeatured] = useState<Series | null>(null);
 
@@ -247,7 +254,7 @@ export default function SeriesPage() {
                             className={`series-episode ${selectedEpisode?.id === episode.id ? "selected" : ""}`}
                             key={episode.id || `${seasonNumber}-${episode.episodeNumber}-${index}`}
                             onClick={() => setSelectedEpisode(episode)}
-                            disabled={!episode.videoId?.trim()}
+                            disabled={!episode.videoId?.trim() && !episode.abyssUrl?.trim()}
                           >
                             <div className="series-episode-number">
                               {String(episode.episodeNumber).padStart(2, "0")}
@@ -257,7 +264,7 @@ export default function SeriesPage() {
                                 {episode.title?.trim() || `${episode.episodeNumber}-р анги`}
                               </strong>
                               <span>
-                                {episode.videoId?.trim() ? "▶ Видео үзэх" : "Видео ID дутуу"}
+                                {episode.videoId?.trim() || episode.abyssUrl?.trim() ? "▶ Видео үзэх" : "Видео холбоос дутуу"}
                               </span>
                             </div>
                           </button>
@@ -268,14 +275,25 @@ export default function SeriesPage() {
               ) : (
                 <div className="series-coming">Энэ цувралын анги одоогоор бүртгэгдээгүй байна.</div>
               )}
-              {selectedEpisode?.videoId?.trim() && (
+              {(selectedEpisode?.videoId?.trim() || selectedEpisode?.abyssUrl?.trim()) && (
                 <div className="series-player-wrap">
                   <h3>{selectedEpisode.title?.trim() || `${selectedEpisode.episodeNumber}-р анги`}</h3>
+                  {selectedEpisode.videoId?.trim() && selectedEpisode.abyssUrl?.trim() && (
+                    <div className="series-player-source-switch" aria-label="Видео эх сурвалж сонгох">
+                      <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Bunny Stream</button>
+                      <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Abyss Player</button>
+                    </div>
+                  )}
                   <iframe
-                    src={`https://iframe.mediadelivery.net/embed/841831/${selectedEpisode.videoId.trim()}`}
+                    src={playerSource === "abyss" && selectedEpisode.abyssUrl?.trim()
+                      ? selectedEpisode.abyssUrl.trim()
+                      : selectedEpisode.videoId?.trim()
+                        ? `https://iframe.mediadelivery.net/embed/841831/${selectedEpisode.videoId.trim()}`
+                        : selectedEpisode.abyssUrl!.trim()}
                     className="series-video-player"
                     allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
                     allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
                     title={`${selectedSeries.title} ${selectedEpisode.episodeNumber}-р анги`}
                   />
                 </div>
@@ -381,6 +399,9 @@ export default function SeriesPage() {
         .series-episode.selected { border-color: #d8b968; background: rgba(216,185,104,.10); }
         .series-player-wrap { margin-top: 22px; }
         .series-player-wrap h3 { color: #e8cc82; font-size: 16px; }
+        .series-player-source-switch { display: flex; gap: 8px; margin: 10px 0 12px; }
+        .series-player-source-switch button { padding: 9px 14px; border: 1px solid rgba(216,185,104,.35); border-radius: 4px; color: #d8c38e; background: #171d2a; cursor: pointer; font-size: 11px; }
+        .series-player-source-switch button.active { color: #17130a; background: #d8b968; border-color: #d8b968; }
         .series-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; }
         .series-episode-number { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 13px; font-weight: 900; }
         .series-episode-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
