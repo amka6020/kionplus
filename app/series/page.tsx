@@ -234,6 +234,29 @@ export default function SeriesPage() {
             <p className="series-modal-description">{selectedSeries.description}</p>
             <div className="series-episodes">
               <h3>Ангиуд</h3>
+              {(selectedEpisode?.videoId?.trim() || selectedEpisode?.abyssUrl?.trim()) && (
+                <div className="series-player-wrap">
+                  <h3>{selectedEpisode.title?.trim() || `${selectedEpisode.episodeNumber}-р анги`}</h3>
+                  {selectedEpisode.videoId?.trim() && selectedEpisode.abyssUrl?.trim() && (
+                    <div className="series-player-source-switch" aria-label="Видео эх сурвалж сонгох">
+                      <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Bunny Stream</button>
+                      <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Abyss Player</button>
+                    </div>
+                  )}
+                  <iframe
+                    src={playerSource === "abyss" && selectedEpisode.abyssUrl?.trim()
+                      ? selectedEpisode.abyssUrl.trim()
+                      : selectedEpisode.videoId?.trim()
+                        ? `https://iframe.mediadelivery.net/embed/841831/${selectedEpisode.videoId.trim()}`
+                        : selectedEpisode.abyssUrl!.trim()}
+                    className="series-video-player"
+                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    title={`${selectedSeries.title} ${selectedEpisode.episodeNumber}-р анги`}
+                  />
+                </div>
+              )}
               {selectedSeries.episodes && selectedSeries.episodes.length > 0 ? (
                 Array.from(
                   new Set(
@@ -274,29 +297,6 @@ export default function SeriesPage() {
                 ))
               ) : (
                 <div className="series-coming">Энэ цувралын анги одоогоор бүртгэгдээгүй байна.</div>
-              )}
-              {(selectedEpisode?.videoId?.trim() || selectedEpisode?.abyssUrl?.trim()) && (
-                <div className="series-player-wrap">
-                  <h3>{selectedEpisode.title?.trim() || `${selectedEpisode.episodeNumber}-р анги`}</h3>
-                  {selectedEpisode.videoId?.trim() && selectedEpisode.abyssUrl?.trim() && (
-                    <div className="series-player-source-switch" aria-label="Видео эх сурвалж сонгох">
-                      <button type="button" className={playerSource === "bunny" ? "active" : ""} onClick={() => setPlayerSource("bunny")}>Bunny Stream</button>
-                      <button type="button" className={playerSource === "abyss" ? "active" : ""} onClick={() => setPlayerSource("abyss")}>Abyss Player</button>
-                    </div>
-                  )}
-                  <iframe
-                    src={playerSource === "abyss" && selectedEpisode.abyssUrl?.trim()
-                      ? selectedEpisode.abyssUrl.trim()
-                      : selectedEpisode.videoId?.trim()
-                        ? `https://iframe.mediadelivery.net/embed/841831/${selectedEpisode.videoId.trim()}`
-                        : selectedEpisode.abyssUrl!.trim()}
-                    className="series-video-player"
-                    allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    title={`${selectedSeries.title} ${selectedEpisode.episodeNumber}-р анги`}
-                  />
-                </div>
               )}
             </div>
           </div>
@@ -389,26 +389,34 @@ export default function SeriesPage() {
         .series-empty-hero { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 55px 20px; text-align: center; background: radial-gradient(ellipse at center, rgba(216,185,104,.10), transparent 60%), #090d18; }
         .series-empty-hero h1 { margin: 8px 0 0; font-size: clamp(34px, 6vw, 58px); }
         .series-empty-hero p { margin: 0; color: #aeb3bd; }
-        .series-episodes { margin-top: 18px; }
+        .series-episodes { margin-top: 18px; display: flex; flex-direction: column; }
         .series-episodes > h3 { margin: 0 0 10px; color: #e8cc82; font-size: 16px; }
-        .series-season { margin-top: 12px; }
-        .series-season h4 { margin: 0 0 7px; color: #f2dfaa; font-size: 13px; }
-        .series-episode-list { display: grid; gap: 6px; }
-        .series-episode { display: flex; width: 100%; min-height: 54px; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; color: inherit; text-align: left; background: rgba(255,255,255,.035); cursor: pointer; }
+        .series-season { margin-top: 8px; }
+        .series-season h4 { margin: 0 0 5px; color: #f2dfaa; font-size: 12px; line-height: 1.3; }
+        .series-episode-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+        .series-episode { display: flex; width: 100%; min-height: 54px; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid rgba(255,255,255,.10); border-radius: 5px; color: inherit; text-align: left; background: rgba(255,255,255,.035); cursor: pointer; transition: background .18s, border-color .18s; }
+        .series-episode:hover { border-color: rgba(216,185,104,.55); background: rgba(216,185,104,.07); }
         .series-episode:disabled { opacity: .55; cursor: not-allowed; }
         .series-episode.selected { border-color: #d8b968; background: rgba(216,185,104,.10); }
-        .series-player-wrap { margin-top: 22px; }
+        .series-player-wrap { order: 1; margin: 4px 0 18px; }
+        .series-episodes > h3 { order: 0; }
+        .series-season { order: 3; }
         .series-player-wrap h3 { color: #e8cc82; font-size: 16px; }
         .series-player-source-switch { display: flex; gap: 8px; margin: 10px 0 12px; }
         .series-player-source-switch button { padding: 9px 14px; border: 1px solid rgba(216,185,104,.35); border-radius: 4px; color: #d8c38e; background: #171d2a; cursor: pointer; font-size: 11px; }
         .series-player-source-switch button.active { color: #17130a; background: #d8b968; border-color: #d8b968; }
         .series-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; }
-        .series-episode-number { display: grid; flex: 0 0 32px; width: 32px; height: 32px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 13px; font-weight: 900; }
-        .series-episode-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .series-episode-copy strong { color: #f1eee6; font-size: 13px; }
-        .series-episode-copy span { color: #9ca2ad; font-size: 11px; }
+        .series-episode-number { display: grid; flex: 0 0 27px; width: 27px; height: 27px; place-items: center; border-radius: 4px; color: #17130a; background: #d8b968; font-size: 11px; font-weight: 900; }
+        .series-episode-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+        .series-episode-copy strong { color: #f1eee6; font-size: 11px; line-height: 1.2; }
+        .series-episode-copy span { color: #9ca2ad; font-size: 9px; line-height: 1.15; }
         @media (max-width: 1050px) { .series-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .series-feature-poster { right: 7%; width: 28vw; height: 390px; } }
         @media (max-width: 720px) {
+          .series-episode-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+          .series-episode { min-height: 48px; gap: 5px; padding: 5px; }
+          .series-episode-number { flex-basis: 23px; width: 23px; height: 23px; font-size: 10px; }
+          .series-episode-copy strong { font-size: 10px; }
+          .series-episode-copy span { font-size: 8px; }
           .series-modal { padding: 8px; }
           .series-modal-box { max-height: calc(100dvh - 16px); padding: 16px 14px 18px; }
           .series-modal-head { gap: 12px; }
