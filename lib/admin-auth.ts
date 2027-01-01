@@ -1,61 +1,49 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 
 const COOKIE_NAME = "kinoplus_admin_session";
 const SESSION_DURATION = 12 * 60 * 60;
 
-function getSecret() {
+function getSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET;
-
   if (!secret || secret.length < 32) {
     throw new Error("ADMIN_SESSION_SECRET must be at least 32 characters.");
   }
-
   return secret;
 }
 
-function sign(value: string) {
-  return createHmac("sha256", getSecret())
-    .update(value)
-    .digest("hex");
+function sign(payload: string): string {
+  return createHmac("sha256", getSecret()).update(payload).digest("hex");
 }
 
-export function createAdminSession() {
+export function createAdminSession(): string {
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_DURATION;
-  const value = String(expiresAt);
-
-  return `${value}.${sign(value)}`;
+  const payload = String(expiresAt);
+  return `${payload}.${sign(payload)}`;
 }
 
-export function verifyAdminSession(token?: string) {
-  if (!token) return false;
-
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-
-  const [expiresAt, signature] = parts;
-
-  if (!/^\d+$/.test(expiresAt)) return false;
-  if (Number(expiresAt) <= Math.floor(Date.now() / 1000)) {
-    return false;
-  }
-
+export function verifyAdminSession(token: string): boolean {
   try {
-    const expected = Buffer.from(sign(expiresAt), "hex");
-    const received = Buffer.from(signature, "hex");
+    const [payload, suppliedSignature] = token.split(".");
+    if (!payload || !suppliedSignature || !/^\d+$/.test(payload)) return false;
+    if (Number(payload) <= Math.floor(Date.now() / 1000)) return false;
 
-    return (
-      expected.length === received.length &&
-      timingSafeEqual(expected, received)
-    );
+    const expected = sign(payload);
+    const supplied = Buffer.from(suppliedSignature, "hex");
+    const expectedBuffer = Buffer.from(expected, "hex");
+    return supplied.length === expectedBuffer.length && timingSafeEqual(supplied, expectedBuffer);
   } catch {
     return false;
   }
 }
 
-export function isAdminRequest(request: NextRequest) {
+export function isAdminRequest(request: NextRequest): boolean {
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  return verifyAdminSession(token);
+  return token ? verifyAdminSession(token) : false;
+}
+
+export function getAdminCookieName(): string {
+  return COOKIE_NAME;
 }
 
 export function getAdminCookieOptions() {
@@ -66,8 +54,4 @@ export function getAdminCookieOptions() {
     path: "/",
     maxAge: SESSION_DURATION,
   };
-}
-
-export function getAdminCookieName() {
-  return COOKIE_NAME;
 }

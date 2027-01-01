@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 type Movie = {
   title: string;
@@ -117,7 +118,7 @@ export default function AdminPage() {
     return () => { cancelled = true; };
   }, []);
 
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoginBusy(true);
     setLoginError("");
