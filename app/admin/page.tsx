@@ -1784,6 +1784,143 @@ export default function AdminPage() {
         @media (max-width: 650px) {
           .episode-heading { align-items: flex-start; flex-direction: column; }
         }
+
+        /* Responsive admin layout */
+        @media (max-width: 650px) {
+          html, body { width: 100%; overflow-x: hidden; }
+          .admin-shell { width: 100%; overflow-x: clip; }
+          .sidebar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: block;
+            width: 100%;
+            height: auto;
+            padding: 12px 12px 10px;
+            background: rgba(13,17,26,.98);
+            box-shadow: 0 8px 24px rgba(0,0,0,.2);
+          }
+          .brand {
+            padding: 0 4px 11px;
+            font-size: 25px;
+            line-height: 1.05;
+          }
+          .brand small {
+            display: block;
+            margin: 5px 0 0;
+            font-size: 8px;
+            letter-spacing: 1.8px;
+          }
+          .sidebar > .side-link {
+            display: inline-flex;
+            align-items: center;
+            width: max-content;
+            min-height: 37px;
+            margin: 0 5px 0 0;
+            padding: 9px 11px;
+            white-space: nowrap;
+            font-size: 10px;
+          }
+          .sidebar {
+            overflow-x: auto;
+            scrollbar-width: none;
+          }
+          .sidebar::-webkit-scrollbar { display: none; }
+          .admin-main { min-width: 0; margin-left: 0; }
+          .topbar {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 17px 15px;
+          }
+          .topbar h1 { margin-top: 6px; font-size: 20px; line-height: 1.25; }
+          .top-right {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 9px;
+          }
+          .site-button { margin-left: auto; padding: 8px 10px; }
+          .content { width: 100%; padding: 20px 13px 35px; }
+          .notice { margin: 12px 13px 0; padding: 12px 38px 12px 12px; line-height: 1.5; }
+          .welcome {
+            min-height: 160px;
+            padding: 22px 18px;
+            border-radius: 10px;
+          }
+          .welcome h2 { font-size: clamp(25px, 7vw, 34px); }
+          .welcome p { max-width: 235px; font-size: 11px; }
+          .welcome-mark { padding: 0; font-size: clamp(55px, 17vw, 78px); letter-spacing: -8px; }
+          .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin: 14px 0 30px; }
+          .stat-card { min-width: 0; padding: 14px 12px; }
+          .stat-card small { display: block; max-width: calc(100% - 22px); font-size: 8px; line-height: 1.4; letter-spacing: .8px; }
+          .stat-card strong { margin: 10px 0 4px; font-size: 27px; }
+          .stat-card p { font-size: 9px; line-height: 1.45; }
+          .stat-icon { top: 12px; right: 12px; font-size: 15px; }
+          .section-head { align-items: flex-start; flex-direction: column; gap: 11px; }
+          .section-head h2 { font-size: 20px; line-height: 1.3; }
+          .section-head p { font-size: 11px; }
+          .section-head > .gold-button { width: 100%; }
+          .recent-row { gap: 9px; padding: 10px; }
+          .recent-row img { width: 35px; height: 48px; flex: 0 0 auto; }
+          .recent-info { min-width: 0; }
+          .recent-info strong { overflow-wrap: anywhere; font-size: 11px; }
+          .recent-info small { font-size: 9px; }
+          .recent-row .icon-button { flex: 0 0 30px; }
+          .form-layout { grid-template-columns: minmax(0,1fr); gap: 13px; }
+          .panel { min-width: 0; padding: 15px 13px; }
+          .panel h3 { font-size: 14px; margin-bottom: 18px; }
+          .panel label { font-size: 10px; }
+          .panel input, .panel select, .panel textarea,
+          .toolbar input, .toolbar select {
+            min-height: 43px;
+            padding: 12px;
+            font-size: 16px;
+          }
+          .panel textarea { min-height: 100px; }
+          .two-fields { grid-template-columns: minmax(0,1fr); gap: 0; }
+          .language-options { padding: 13px; }
+          .language-title { font-size: 10px; }
+          .panel .language-check { min-height: 34px; font-size: 11px; }
+          .form-actions { display: grid; grid-template-columns: 1fr; }
+          .form-actions button { width: 100%; min-height: 43px; }
+          .preview-panel { width: 100%; max-width: none; }
+          .poster-preview { min-height: 210px; }
+          .poster-preview img { max-height: 290px; }
+          .toolbar { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; }
+          .toolbar input, .toolbar select { width: 100%; min-width: 0; }
+          .toolbar > span { justify-self: end; }
+          .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+          table { min-width: 620px; }
+          th, td { padding: 11px 10px; }
+          .movie-cell { min-width: 130px; }
+          .movie-cell strong { max-width: 145px; overflow-wrap: anywhere; line-height: 1.35; }
+          .row-actions { flex-wrap: wrap; }
+          .edit-button, .delete-button { min-height: 32px; padding: 7px 9px; }
+          .episode-section { margin-top: 18px; padding: 13px 10px; }
+          .episode-heading { align-items: stretch; flex-direction: column; }
+          .episode-heading .gold-button { width: 100%; min-height: 42px; }
+          .episode-card { padding: 12px 10px; }
+          .episode-card .two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+          .episode-card .two-fields input { min-width: 0; }
+          .episode-card > .ghost-button { width: 100%; min-height: 40px; }
+          .empty-state { padding: 38px 14px; }
+          .empty-state h3 { font-size: 14px; line-height: 1.4; }
+          .admin-footer { padding: 17px 10px; line-height: 1.5; }
+        }
+        @media (max-width: 380px) {
+          .content { padding-right: 10px; padding-left: 10px; }
+          .welcome { padding: 19px 13px; }
+          .welcome-mark { font-size: 52px; }
+          .stat-card { padding: 12px 9px; }
+          .stat-card p { font-size: 8px; }
+          .episode-card .two-fields { grid-template-columns: 1fr; gap: 0; }
+          .side-link { padding-right: 9px; padding-left: 9px; }
+        }
        `}</style>
     </main>
   );
