@@ -31,6 +31,31 @@ function safeText(value: unknown): string {
   if (typeof value === "object") return "";
   return String(value);
 }
+
+function normalizeSearch(value: unknown): string {
+  return safeText(value)
+    .toLocaleLowerCase()
+    .normalize("NFKC")
+    .replace(/[\s\u00a0]+/g, " ")
+    .trim();
+}
+
+const genreAliases: Record<string, string[]> = {
+  Crime: ["Crime", "Гэмт хэрэг"],
+  Fantasy: ["Fantasy", "Зөгнөлт", "Уран зөгнөлт"],
+  "Sci-Fi": ["Sci-Fi", "Science Fiction", "Шинжлэх ухааны уран зөгнөлт"],
+  Mystery: ["Mystery", "Нууцлаг"],
+  Drama: ["Drama", "Драм"],
+  Thriller: ["Thriller", "Триллер"],
+};
+
+function sameGenre(storedGenre: unknown, selectedGenre: string): boolean {
+  if (selectedGenre === "Бүгд") return true;
+  const stored = normalizeSearch(storedGenre);
+  return (genreAliases[selectedGenre] || [selectedGenre]).some(
+    (alias) => normalizeSearch(alias) === stored
+  );
+}
 const seriesList: Series[] = [];
 
 const categories = [
@@ -99,10 +124,10 @@ export default function SeriesPage() {
     }
   }, [series, featured]);
   const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-  return series.filter((item) => {
+    const term = normalizeSearch(search);
+    return series.filter((item) => {
       const genreName = genreLabels[safeText(item.genre)] || safeText(item.genre);
-      const searchableText = [
+      const searchableText = normalizeSearch([
         item.title,
         item.year,
         item.genre,
@@ -110,10 +135,9 @@ export default function SeriesPage() {
         item.description,
         item.status,
         ...(Array.isArray(item.episodes) ? item.episodes.flatMap((episode) => [episode.title, episode.episodeNumber, episode.seasonNumber]) : []),
-      ].map(safeText).join(" ").toLocaleLowerCase();
+      ].map(safeText).join(" "));
       const matchesSearch = !term || searchableText.includes(term);
-      const matchesCategory =
-        activeCategory === "Бүгд" || item.genre === activeCategory;
+      const matchesCategory = sameGenre(item.genre, activeCategory);
       return matchesSearch && matchesCategory;
     });
  }, [search, activeCategory, series]);

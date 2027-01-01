@@ -92,6 +92,30 @@ function genreLabel(genre: string) {
   return genreLabels[value] || value;
 }
 
+function normalizeSearch(value: unknown): string {
+  return safeText(value)
+    .toLocaleLowerCase()
+    .normalize("NFKC")
+    .replace(/[\s\u00a0]+/g, " ")
+    .trim();
+}
+
+const genreAliases: Record<string, string[]> = {
+  Action: ["Action", "Адал явдалт", "Адал явдал"],
+  "Sci-Fi": ["Sci-Fi", "Science Fiction", "Шинжлэх ухааны уран зөгнөлт"],
+  Fantasy: ["Fantasy", "Зөгнөлт", "Уран зөгнөлт"],
+  Thriller: ["Thriller", "Триллер"],
+  Romance: ["Romance", "Романтик", "Хайр дурлал"],
+  Animation: ["Animation", "Хүүхэлдэйн кино", "Анимэ"],
+};
+
+function sameGenre(storedGenre: unknown, selectedGenre: string): boolean {
+  if (selectedGenre === "Бүгд") return true;
+  const stored = normalizeSearch(storedGenre);
+  const aliases = genreAliases[selectedGenre] || [selectedGenre];
+  return aliases.some((alias) => normalizeSearch(alias) === stored);
+}
+
 export default function Home() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
@@ -121,18 +145,20 @@ export default function Home() {
   }, [selectedMovie]);
 
   const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = normalizeSearch(search);
    return movieList.filter((movie) => {
-      const searchableText = [
+      const searchableText = normalizeSearch([
         movie.title,
         movie.year,
         movie.genre,
         genreLabel(movie.genre),
         movie.description,
         movie.language,
-      ].map(safeText).join(" ").toLocaleLowerCase();
-      const matchesSearch = !term || searchableText.includes(term);
-      const matchesCategory = activeCategory === "Бүгд" || movie.genre === activeCategory;
+        movie.videoId,
+        movie.abyssUrl,
+      ].map(safeText).join(" "));
+      const matchesSearch = !term || searchableText.includes(normalizeSearch(term));
+      const matchesCategory = sameGenre(movie.genre, activeCategory);
       return matchesSearch && matchesCategory;
     });
  }, [search, activeCategory, movieList]);

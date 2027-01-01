@@ -46,6 +46,14 @@ function safeText(value: unknown): string {
   return String(value);
 }
 
+function normalizeSearch(value: unknown): string {
+  return safeText(value)
+    .toLocaleLowerCase()
+    .normalize("NFKC")
+    .replace(/[\s\u00a0]+/g, " ")
+    .trim();
+}
+
 const GENRES = [
   "Hollywood",
   "Ази кино",
@@ -141,15 +149,17 @@ export default function AdminPage() {
   }, [series, loaded]);
 
   const filteredMovies = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = normalizeSearch(search);
 
     return movies
       .map((movie, index) => ({ movie, index }))
       .filter(({ movie }) => {
         const matchesSearch =
           !query ||
-          [movie.title, movie.year, movie.genre, movie.description, movie.videoId]
-            .map(safeText).join(" ").toLocaleLowerCase().includes(query);
+          normalizeSearch([
+            movie.title, movie.year, movie.genre, movie.description,
+            movie.videoId, movie.abyssUrl,
+          ].map(safeText).join(" ")).includes(query);
 
         const matchesGenre =
           filterGenre === "Бүх ангилал" || movie.genre === filterGenre;
@@ -159,18 +169,19 @@ export default function AdminPage() {
   }, [movies, search, filterGenre]);
 
   const filteredSeries = useMemo(() => {
-    const query = seriesSearch.trim().toLowerCase();
+    const query = normalizeSearch(seriesSearch);
     return series
       .map((item, index) => ({ item, index }))
       .filter(({ item }) =>
         !query ||
-        [item.title, item.year, item.genre, item.description, item.status,
-          ...(Array.isArray(item.episodes) ? item.episodes.flatMap((episode) => [episode.title, episode.episodeNumber, episode.seasonNumber]) : [])]
-          .map(safeText).join(" ").toLocaleLowerCase().includes(query)
+        normalizeSearch([
+          item.title, item.year, item.genre, item.description, item.status,
+          ...(Array.isArray(item.episodes) ? item.episodes.flatMap((episode) => [episode.title, episode.episodeNumber, episode.seasonNumber]) : [])
+        ].map(safeText).join(" ")).includes(query)
       );
   }, [series, seriesSearch]);
 
-  const withVideo = movies.filter((movie) => movie.videoId.trim()).length;
+  const withVideo = movies.filter((movie) => safeText(movie.videoId).trim()).length;
   const withoutVideo = movies.length - withVideo;
   const genreCount = new Set(movies.map((movie) => movie.genre)).size;
 
