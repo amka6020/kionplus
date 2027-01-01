@@ -419,6 +419,75 @@ export default function Home() {
           .footer { flex-wrap: wrap; justify-content: center; text-align: center; }
           .footer p { width: 100%; order: 3; }
         }
+        /* Mobile refinements. Desktop styles remain unchanged. */
+        @media (max-width: 720px) {
+          .header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px 12px; padding: 12px 16px 10px; }
+          .header > .logo { grid-column: 1; grid-row: 1; }
+          .search-wrap { grid-column: 2; grid-row: 1; width: 100%; min-width: 0; min-height: 40px; margin: 0; }
+          .nav { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: flex-start; gap: 22px; width: 100%; margin: 0; padding: 3px 1px 5px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+          .nav::-webkit-scrollbar, .category-list::-webkit-scrollbar { display: none; }
+          .nav a { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
+          .hero { min-height: 610px; align-items: flex-end; padding: 245px 20px 68px; }
+          .hero::before { background-position: center 28%; }
+          .hero-shade { background: linear-gradient(0deg, #080a10 2%, rgba(8,10,16,.96) 30%, rgba(8,10,16,.55) 65%, rgba(8,10,16,.2) 100%), linear-gradient(90deg, rgba(8,10,16,.45), transparent); }
+          .hero-content { width: 100%; }
+          .eyebrow { font-size: 8px; letter-spacing: 2px; }
+          .hero-kicker { margin: 0 0 8px; font-size: 10px; }
+          .hero h1 { max-width: 100%; margin-bottom: 13px; font-size: clamp(38px, 11vw, 56px); letter-spacing: -1.5px; overflow-wrap: anywhere; }
+          .movie-meta { flex-wrap: wrap; gap: 9px; font-size: 11px; }
+          .hero-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin-top: 14px; font-size: 12px; line-height: 1.65; }
+          .hero-actions { gap: 9px; margin-top: 20px; }
+          .primary-button, .secondary-button { min-height: 43px; padding: 0 17px; font-size: 12px; }
+          .hero-poster-frame { top: 24px; right: 22px; width: 116px; height: 174px; transform: rotate(2deg); }
+          .hero-bottom { right: 20px; bottom: 18px; left: 20px; font-size: 8px; letter-spacing: 1.4px; }
+          .movies-section { padding: 38px 16px 48px; }
+          .section-heading { align-items: end; gap: 10px; margin-bottom: 20px; }
+          .section-heading h2 { font-size: 30px; }
+          .section-heading p { max-width: 220px; font-size: 11px; line-height: 1.5; }
+          .movie-count { flex: 0 0 auto; font-size: 9px; letter-spacing: 1px; }
+          .category-list { flex-wrap: nowrap; gap: 8px; margin: 0 -16px 22px; padding: 2px 16px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+          .category-chip { flex: 0 0 auto; padding: 9px 13px; white-space: nowrap; }
+          .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 11px; }
+          .poster-wrap { border-radius: 6px; }
+          .card-index { top: 7px; left: 7px; font-size: 9px; }
+          .language-badges { right: 5px; bottom: 6px; left: 5px; gap: 4px; }
+          .language-badge { padding: 4px 5px; font-size: 8px; }
+          .poster-play { width: 40px; height: 40px; opacity: 1; transform: translate(-50%, -50%); }
+          .card-info { align-items: flex-start; padding-top: 9px; }
+          .card-info h3 { font-size: 12px; }
+          .card-info p { margin-top: 5px; font-size: 9px; line-height: 1.4; }
+          .card-more { width: 25px; height: 25px; }
+          .about { margin: 0 16px 38px; padding: 34px 16px; }
+          .about h2 { font-size: 27px; }
+          .about p { font-size: 12px; }
+          .footer { gap: 10px; padding: 22px 16px; }
+          .footer .logo { font-size: 22px; }
+          .footer p { margin: 4px 0; line-height: 1.6; }
+          .modal { align-items: flex-end; padding: 0; overscroll-behavior: contain; }
+          .modal-content { width: 100%; max-width: none; max-height: 96dvh; padding: 22px 14px calc(18px + env(safe-area-inset-bottom)); border-right: 0; border-bottom: 0; border-left: 0; border-radius: 16px 16px 0 0; overflow-y: auto; }
+          .close-button { position: sticky; top: 0; float: right; margin: -7px -2px 0 8px; }
+          .modal-heading { align-items: center; gap: 13px; padding: 0 42px 0 0; min-height: 92px; }
+          .modal-poster { width: 66px; flex: 0 0 66px; }
+          .modal-heading h2 { font-size: 20px; overflow-wrap: anywhere; }
+          .modal-heading p { margin: 5px 0; font-size: 11px; }
+          .modal-description { clear: both; margin: 14px 0; font-size: 12px; }
+          .player-source-switch { gap: 7px; margin-top: 14px; }
+          .player-source-switch button { flex: 1; min-height: 40px; padding: 9px 8px; }
+          .video-player { width: 100%; aspect-ratio: 16 / 9; margin-top: 13px; }
+          .player-ad-tip { margin: 10px 0 0; font-size: 10px; }
+        }
+        @media (max-width: 380px) {
+          .header { padding-right: 12px; padding-left: 12px; }
+          .logo { font-size: 23px; }
+          .search-wrap { padding: 8px 9px; }
+          .nav { gap: 17px; }
+          .hero { min-height: 585px; padding-right: 16px; padding-left: 16px; }
+          .hero-poster-frame { right: 17px; width: 104px; height: 156px; }
+          .movies-section { padding-right: 12px; padding-left: 12px; }
+          .category-list { margin-right: -12px; margin-left: -12px; padding-right: 12px; padding-left: 12px; }
+          .movie-grid { gap: 17px 9px; }
+          .card-info h3 { font-size: 11px; }
+        }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
       `}</style>
     </main>
