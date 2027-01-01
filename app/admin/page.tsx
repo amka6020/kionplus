@@ -95,10 +95,58 @@ export default function AdminPage() {
   const [seriesSearch, setSeriesSearch] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
   const [notice, setNotice] = useState("");
+  const [authReady, setAuthReady] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) {
+          setAuthenticated(data.authenticated === true);
+          setAuthReady(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAuthReady(true);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginBusy(true);
+    setLoginError("");
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: loginPassword }),
+      });
+      if (!response.ok) throw new Error("Нууц үг буруу байна.");
+      setAuthenticated(true);
+      setLoginPassword("");
+    } catch {
+      setLoginError("Нууц үг буруу эсвэл серверийн алдаа гарлаа.");
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setAuthenticated(false);
+    setLoaded(false);
+  }
 
   // Төвлөрсөн сангаас уншина. Хуучин Chrome localStorage-д байгаа өгөгдлийг
   // сервер хоосон үед нэг удаа төвлөрсөн санд шилжүүлнэ.
   useEffect(() => {
+    if (!authenticated) return;
     let cancelled = false;
 
     async function loadContent() {
@@ -167,11 +215,11 @@ export default function AdminPage() {
 
     loadContent();
     return () => { cancelled = true; };
-  }, []);
+  }, [authenticated]);
 
   // Өөрчлөлтийг local backup болон төвлөрсөн санд хадгална.
   useEffect(() => {
-    if (!loaded) return;
+    if (!authenticated || !loaded) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
     localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(series));
     const timer = window.setTimeout(async () => {
@@ -188,7 +236,7 @@ export default function AdminPage() {
       }
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [movies, series, loaded]);
+  }, [movies, series, loaded, authenticated]);
 
   const filteredMovies = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -413,6 +461,26 @@ export default function AdminPage() {
     setActiveTab("addSeries");
   }
 
+  if (!authReady) {
+    return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#080a10", color: "#f4f1e9", fontFamily: "Arial, sans-serif" }}>Удирдлагын эрх шалгаж байна...</main>;
+  }
+
+  if (!authenticated) {
+    return (
+      <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20, background: "#080a10", color: "#f4f1e9", fontFamily: "Arial, sans-serif" }}>
+        <form onSubmit={handleLogin} style={{ width: "100%", maxWidth: 390, padding: 32, border: "1px solid rgba(223,189,112,.3)", borderRadius: 12, background: "#121722", boxShadow: "0 20px 70px #0008" }}>
+          <div style={{ color: "#dfbd70", fontSize: 30, fontWeight: 900, fontStyle: "italic", marginBottom: 8 }}>KINOplus</div>
+          <h1 style={{ fontSize: 20, margin: "8px 0" }}>Админ нэвтрэх</h1>
+          <p style={{ color: "#9ba3b1", fontSize: 13, marginBottom: 22 }}>Удирдлагын хэсэгт нэвтрэх нууц үгээ оруулна уу.</p>
+          <input type="password" autoComplete="current-password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} placeholder="Нууц үг" required style={{ width: "100%", boxSizing: "border-box", padding: 14, borderRadius: 6, border: "1px solid #30394a", color: "#fff", background: "#0b101a", marginBottom: 14 }} />
+          {loginError && <p role="alert" style={{ color: "#f29b9b", fontSize: 12 }}>{loginError}</p>}
+          <button type="submit" disabled={loginBusy} style={{ width: "100%", padding: 14, border: 0, borderRadius: 6, fontWeight: 800, cursor: "pointer", background: "linear-gradient(135deg,#f0d994,#c49b4c)", color: "#17140d" }}>{loginBusy ? "Шалгаж байна..." : "Нэвтрэх"}</button>
+          <a href="/" style={{ display: "block", marginTop: 18, color: "#c9ad70", textAlign: "center", fontSize: 12, textDecoration: "none" }}>← Сайт руу буцах</a>
+        </form>
+      </main>
+    );
+  }
+
   return (
     <main className="admin-shell">
       <aside className="sidebar">
@@ -482,6 +550,7 @@ export default function AdminPage() {
             <span className="live-dot" />
             Систем ажиллаж байна
             <a href="/" className="site-button">Сайт үзэх ↗</a>
+            <button type="button" className="site-button" onClick={handleLogout}>Гарах</button>
           </div>
         </header>
 

@@ -1,5 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isAdminRequest } from "../../../lib/admin-auth";
+
+export const dynamic = "force-dynamic";
 
 const TABLE = "kinoplus_content";
 const CONTENT_ID = "main";
@@ -22,9 +25,7 @@ function getSupabase() {
 
 export async function GET() {
   try {
-    const supabase = getSupabase();
-
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from(TABLE)
       .select("movies, series")
       .eq("id", CONTENT_ID)
@@ -53,7 +54,14 @@ export async function GET() {
   }
 }
 
-export async function PUT(request: Request) {
+export async function PUT(request: NextRequest) {
+  if (!isAdminRequest(request)) {
+    return NextResponse.json(
+      { error: "Админ эрх шаардлагатай." },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await request.json();
 
@@ -68,9 +76,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    const supabase = getSupabase();
-
-    const { error } = await supabase
+    const { error } = await getSupabase()
       .from(TABLE)
       .upsert(
         {
@@ -79,9 +85,7 @@ export async function PUT(request: Request) {
           series: body.series,
           updated_at: new Date().toISOString(),
         },
-        {
-          onConflict: "id",
-        }
+        { onConflict: "id" }
       );
 
     if (error) throw error;
