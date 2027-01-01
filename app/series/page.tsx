@@ -23,7 +23,6 @@ type Series = {
   mongolianSubtitle?: boolean;
   episodes?: Episode[];
 };
-const SERIES_STORAGE_KEY = "kinoplus-series";
 const seriesList: Series[] = [];
 
 const categories = [
@@ -60,25 +59,34 @@ export default function SeriesPage() {
   const [featured, setFeatured] = useState<Series | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SERIES_STORAGE_KEY);
-      if (!saved) {
-        setSeries([]);
-        setFeatured(null);
-        return;
-      }
+    let cancelled = false;
 
-      const parsed: unknown = JSON.parse(saved);
-      if (Array.isArray(parsed)) {
-        const validSeries = parsed as Series[];
-        setSeries(validSeries);
-        setFeatured(validSeries[0] ?? null);
+    async function loadSeries() {
+      try {
+        const response = await fetch("/api/content", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Цувралын сан уншихад алдаа гарлаа");
+        }
+
+        const data: { series?: unknown } = await response.json();
+        if (!cancelled && Array.isArray(data.series)) {
+          const cloudSeries = data.series as Series[];
+          setSeries(cloudSeries);
+          setFeatured(cloudSeries[0] ?? null);
+        }
+      } catch (error) {
+        console.error("KINOplus цувралын сан уншихад алдаа гарлаа:", error);
+        if (!cancelled) {
+          setSeries([]);
+          setFeatured(null);
+        }
       }
-    } catch (error) {
-      console.error("Цуврал уншихад алдаа гарлаа:", error);
-      setSeries([]);
-      setFeatured(null);
     }
+
+    loadSeries();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

@@ -96,50 +96,74 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [notice, setNotice] = useState("");
 
-  // Эхний ачаалал: киноны хуучин санг хадгалж, цувралын санг хоосноос эхлүүлнэ.
+  // Эхний ачаалал: бүх төхөөрөмжийн нийтлэг сангаас уншина.
+  // Cloud сан хоосон үед л тухайн Chrome-ийн хуучин localStorage мэдээллийг шилжүүлнэ.
   useEffect(() => {
-    try {
-      const savedMovies = localStorage.getItem(STORAGE_KEY);
-      if (savedMovies) {
-        const parsedMovies = JSON.parse(savedMovies);
-        if (Array.isArray(parsedMovies)) setMovies(parsedMovies);
-      }
+    let cancelled = false;
 
-      // Хуучин жишээ цувралуудыг зөвхөн нэг удаа цэвэрлэнэ.
-      // Дараагийн ачаалалтаар хэрэглэгчийн шинээр нэмсэн цувралууд хэвээр үлдэнэ.
-      const resetCompleted = localStorage.getItem(SERIES_RESET_FLAG);
-      if (resetCompleted !== "done") {
-        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify([]));
-        localStorage.setItem(SERIES_RESET_FLAG, "done");
-        setSeries([]);
-      } else {
-        const savedSeries = localStorage.getItem(SERIES_STORAGE_KEY);
-        if (savedSeries) {
-          const parsedSeries = JSON.parse(savedSeries);
-          if (Array.isArray(parsedSeries)) setSeries(parsedSeries);
+    async function loadContent() {
+      try {
+        const response = await fetch("/api/content", { cache: "no-store" });
+        if (!response.ok) throw new Error("API-аас мэдээлэл уншихад алдаа гарлаа");
+
+        const data = await response.json();
+        let loadedMovies = Array.isArray(data.movies) ? data.movies : [];
+        let loadedSeries = Array.isArray(data.series) ? data.series : [];
+
+        const migrationDone = localStorage.getItem("kinoplus-cloud-migration-v1");
+        const cloudIsEmpty = loadedMovies.length === 0 && loadedSeries.length === 0;
+
+        if (cloudIsEmpty && migrationDone !== "done") {
+          const oldMovies = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          const oldSeries = JSON.parse(localStorage.getItem(SERIES_STORAGE_KEY) || "[]");
+          if (Array.isArray(oldMovies)) loadedMovies = oldMovies;
+          if (Array.isArray(oldSeries)) loadedSeries = oldSeries;
+        }
+
+        if (cancelled) return;
+        setMovies(loadedMovies);
+        setSeries(loadedSeries);
+        setLoaded(true);
+      } catch (error) {
+        console.error("KINOplus мэдээлэл ачаалахад алдаа гарлаа:", error);
+        if (!cancelled) {
+          setNotice("Сангаас мэдээлэл уншиж чадсангүй. Холболтоо шалгаад дахин ачаална уу.");
         }
       }
-    } catch (error) {
-      console.error("KINOplus мэдээлэл ачаалахад алдаа гарлаа:", error);
-      setNotice("Хадгалсан мэдээллийг уншихад алдаа гарлаа.");
-    } finally {
-      setLoaded(true);
     }
+
+    loadContent();
+    return () => { cancelled = true; };
   }, []);
 
-  // Киноны санг тусад нь хадгална.
+  // Кино болон цувралын өөрчлөлтийг нийтлэг Supabase санд хадгална.
   useEffect(() => {
-    if (loaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
-    }
-  }, [movies, loaded]);
+    if (!loaded) return;
 
-  // Цувралын санг тусад нь хадгална.
-  useEffect(() => {
-    if (loaded) {
-      localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(series));
+    async function saveContent() {
+      try {
+        const response = await fetch("/api/content", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ movies, series }),
+        });
+
+        if (!response.ok) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(result.error || "Контент хадгалахад алдаа гарлаа");
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+        localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(series));
+        localStorage.setItem("kinoplus-cloud-migration-v1", "done");
+      } catch (error) {
+        console.error("KINOplus хадгалалтын алдаа:", error);
+        setNotice("Supabase-д хадгалж чадсангүй. Интернэт болон API тохиргоогоо шалгана уу.");
+      }
     }
-  }, [series, loaded]);
+
+    saveContent();
+  }, [movies, series, loaded]);
 
   const filteredMovies = useMemo(() => {
     const query = search.trim().toLowerCase();
