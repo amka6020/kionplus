@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isAdminRequest } from "../../../lib/admin-auth";
 
-export const dynamic = "force-dynamic";
 
 const TABLE = "kinoplus_content";
 const CONTENT_ID = "main";
