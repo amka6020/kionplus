@@ -6,8 +6,8 @@ type Movie = {
   title: string;
   year: string;
   genre: string;
-  description?: string;
   poster: string;
+  description?: string;
   videoId: string;
   abyssUrl?: string;
   mongolianAudio?: boolean;
@@ -38,21 +38,6 @@ type Series = {
 
 const STORAGE_KEY = "kinoplus-movies";
 const SERIES_STORAGE_KEY = "kinoplus-series";
-
-function safeText(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  if (Array.isArray(value)) return value.map(safeText).join(" ");
-  if (typeof value === "object") return "";
-  return String(value);
-}
-
-function normalizeSearch(value: unknown): string {
-  return safeText(value)
-    .toLocaleLowerCase()
-    .normalize("NFKC")
-    .replace(/[\s\u00a0]+/g, " ")
-    .trim();
-}
 
 const GENRES = [
   "Hollywood",
@@ -111,55 +96,103 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [notice, setNotice] = useState("");
 
-  // Эхний ачаалал: киноны хуучин санг хадгалж, цувралын санг хоосноос эхлүүлнэ.
+  // Төвлөрсөн сангаас уншина. Хуучин Chrome localStorage-д байгаа өгөгдлийг
+  // сервер хоосон үед нэг удаа төвлөрсөн санд шилжүүлнэ.
   useEffect(() => {
-    try {
-      const savedMovies = localStorage.getItem(STORAGE_KEY);
-      if (savedMovies) {
-        const parsedMovies = JSON.parse(savedMovies);
-        if (Array.isArray(parsedMovies)) setMovies(parsedMovies);
-      }
+    let cancelled = false;
 
-      // Өмнөх цувралын санг автоматаар цэвэрлэхгүй, байгаа мэдээллийг хэвээр уншина.
-      const savedSeries = localStorage.getItem(SERIES_STORAGE_KEY);
-      if (savedSeries) {
-        const parsedSeries = JSON.parse(savedSeries);
-        if (Array.isArray(parsedSeries)) setSeries(parsedSeries);
+    async function loadContent() {
+      try {
+        const response = await fetch("/api/content", { cache: "no-store" });
+        if (!response.ok) throw new Error(`API ${response.status}`);
+        const cloud = await response.json();
+        let cloudMovies = Array.isArray(cloud.movies) ? cloud.movies : [];
+        let cloudSeries = Array.isArray(cloud.series) ? cloud.series : [];
+
+        // Кино болон цувралыг тус тусад нь шилжүүлнэ. Ингэснээр cloud-д
+        // кино байгаа ч цуврал хоосон үед хуучин цувралын сан алдагдахгүй.
+        const localMoviesRaw = localStorage.getItem(STORAGE_KEY);
+        const localSeriesRaw = localStorage.getItem(SERIES_STORAGE_KEY);
+        const localMovies = localMoviesRaw ? JSON.parse(localMoviesRaw) : [];
+        const localSeries = localSeriesRaw ? JSON.parse(localSeriesRaw) : [];
+        let needsMigration = false;
+        if (cloudMovies.length === 0 && Array.isArray(localMovies) && localMovies.length > 0) {
+          cloudMovies = localMovies;
+          needsMigration = true;
+        }
+        if (cloudSeries.length === 0 && Array.isArray(localSeries) && localSeries.length > 0) {
+          cloudSeries = localSeries;
+          needsMigration = true;
+        }
+        if (needsMigration) {
+          const migrate = await fetch("/api/content", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ movies: cloudMovies, series: cloudSeries }),
+          });
+          if (!migrate.ok) throw new Error(`Migration ${migrate.status}`);
+        }
+
+        if (!cancelled) {
+          setMovies(cloudMovies);
+          setSeries(cloudSeries);
+          setLoaded(true);
+        }
+      } catch (error) {
+        console.error("KINOplus төвлөрсөн сан уншихад алдаа гарлаа:", error);
+        // API тохиргоо хийгдээгүй үед одоогийн browser-ийн өгөгдлийг алдахгүй.
+        try {
+          const localMovies = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          const localSeries = JSON.parse(localStorage.getItem(SERIES_STORAGE_KEY) || "[]");
+          if (!cancelled) {
+            setMovies(Array.isArray(localMovies) ? localMovies : []);
+            setSeries(Array.isArray(localSeries) ? localSeries : []);
+            setLoaded(true);
+            setNotice("Төвлөрсөн сан холбогдоогүй байна. Render-ийн Supabase тохиргоог шалгана уу.");
+          }
+        } catch {
+          if (!cancelled) { setLoaded(true); setNotice("Хадгалсан мэдээллийг уншихад алдаа гарлаа."); }
+        }
       }
-    } catch (error) {
-      console.error("KINOplus мэдээлэл ачаалахад алдаа гарлаа:", error);
-      setNotice("Хадгалсан мэдээллийг уншихад алдаа гарлаа.");
-    } finally {
-      setLoaded(true);
     }
+
+    loadContent();
+    return () => { cancelled = true; };
   }, []);
 
-  // Киноны санг тусад нь хадгална.
+  // Өөрчлөлтийг local backup болон төвлөрсөн санд хадгална.
   useEffect(() => {
-    if (loaded) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
-    }
-  }, [movies, loaded]);
-
-  // Цувралын санг тусад нь хадгална.
-  useEffect(() => {
-    if (loaded) {
-      localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(series));
-    }
-  }, [series, loaded]);
+    if (!loaded) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+    localStorage.setItem(SERIES_STORAGE_KEY, JSON.stringify(series));
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/content", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ movies, series }),
+        });
+        if (!response.ok) throw new Error(`Save ${response.status}`);
+      } catch (error) {
+        console.error("KINOplus мэдээлэл төвлөрсөн санд хадгалахад алдаа гарлаа:", error);
+        setNotice("Хадгалалт серверт амжилтгүй боллоо. Render/Supabase тохиргоог шалгана уу.");
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [movies, series, loaded]);
 
   const filteredMovies = useMemo(() => {
-    const query = normalizeSearch(search);
+    const query = search.trim().toLowerCase();
 
     return movies
       .map((movie, index) => ({ movie, index }))
       .filter(({ movie }) => {
         const matchesSearch =
           !query ||
-          normalizeSearch([
-            movie.title, movie.year, movie.genre, movie.description,
-            movie.videoId, movie.abyssUrl,
-          ].map(safeText).join(" ")).includes(query);
+          String(movie.title ?? "").toLowerCase().includes(query) ||
+          String(movie.year ?? "").toLowerCase().includes(query) ||
+          String(movie.genre ?? "").toLowerCase().includes(query) ||
+          String(movie.description ?? "").toLowerCase().includes(query);
 
         const matchesGenre =
           filterGenre === "Бүх ангилал" || movie.genre === filterGenre;
@@ -169,19 +202,18 @@ export default function AdminPage() {
   }, [movies, search, filterGenre]);
 
   const filteredSeries = useMemo(() => {
-    const query = normalizeSearch(seriesSearch);
+    const query = seriesSearch.trim().toLowerCase();
     return series
       .map((item, index) => ({ item, index }))
       .filter(({ item }) =>
         !query ||
-        normalizeSearch([
-          item.title, item.year, item.genre, item.description, item.status,
-          ...(Array.isArray(item.episodes) ? item.episodes.flatMap((episode) => [episode.title, episode.episodeNumber, episode.seasonNumber]) : [])
-        ].map(safeText).join(" ")).includes(query)
+        String(item.title ?? "").toLowerCase().includes(query) ||
+        String(item.year).includes(query) ||
+        String(item.genre ?? "").toLowerCase().includes(query)
       );
   }, [series, seriesSearch]);
 
-  const withVideo = movies.filter((movie) => safeText(movie.videoId).trim()).length;
+  const withVideo = movies.filter((movie) => movie.videoId.trim()).length;
   const withoutVideo = movies.length - withVideo;
   const genreCount = new Set(movies.map((movie) => movie.genre)).size;
 

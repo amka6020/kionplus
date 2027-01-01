@@ -24,38 +24,6 @@ type Series = {
   episodes?: Episode[];
 };
 const SERIES_STORAGE_KEY = "kinoplus-series";
-
-function safeText(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  if (Array.isArray(value)) return value.map(safeText).join(" ");
-  if (typeof value === "object") return "";
-  return String(value);
-}
-
-function normalizeSearch(value: unknown): string {
-  return safeText(value)
-    .toLocaleLowerCase()
-    .normalize("NFKC")
-    .replace(/[\s\u00a0]+/g, " ")
-    .trim();
-}
-
-const genreAliases: Record<string, string[]> = {
-  Crime: ["Crime", "Гэмт хэрэг"],
-  Fantasy: ["Fantasy", "Зөгнөлт", "Уран зөгнөлт"],
-  "Sci-Fi": ["Sci-Fi", "Science Fiction", "Шинжлэх ухааны уран зөгнөлт"],
-  Mystery: ["Mystery", "Нууцлаг"],
-  Drama: ["Drama", "Драм"],
-  Thriller: ["Thriller", "Триллер"],
-};
-
-function sameGenre(storedGenre: unknown, selectedGenre: string): boolean {
-  if (selectedGenre === "Бүгд") return true;
-  const stored = normalizeSearch(storedGenre);
-  return (genreAliases[selectedGenre] || [selectedGenre]).some(
-    (alias) => normalizeSearch(alias) === stored
-  );
-}
 const seriesList: Series[] = [];
 
 const categories = [
@@ -92,25 +60,28 @@ export default function SeriesPage() {
   const [featured, setFeatured] = useState<Series | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SERIES_STORAGE_KEY);
-      if (!saved) {
-        setSeries([]);
-        setFeatured(null);
-        return;
+    let cancelled = false;
+    async function loadSeries() {
+      try {
+        const response = await fetch("/api/content", { cache: "no-store" });
+        if (!response.ok) throw new Error(`API ${response.status}`);
+        const data = await response.json();
+        const shared = Array.isArray(data.series) ? data.series as Series[] : [];
+        if (!cancelled) { setSeries(shared); setFeatured(shared[0] ?? null); }
+        if (shared.length > 0) return;
+      } catch (error) { console.error("Төвлөрсөн цувралын сан уншихад алдаа гарлаа:", error); }
+      try {
+        const saved = localStorage.getItem(SERIES_STORAGE_KEY);
+        const parsed: unknown = saved ? JSON.parse(saved) : [];
+        const localSeries = Array.isArray(parsed) ? parsed as Series[] : [];
+        if (!cancelled) { setSeries(localSeries); setFeatured(localSeries[0] ?? null); }
+      } catch (error) {
+        console.error("Local цуврал уншихад алдаа гарлаа:", error);
+        if (!cancelled) { setSeries([]); setFeatured(null); }
       }
-
-      const parsed: unknown = JSON.parse(saved);
-      if (Array.isArray(parsed)) {
-        const validSeries = parsed as Series[];
-        setSeries(validSeries);
-        setFeatured(validSeries[0] ?? null);
-      }
-    } catch (error) {
-      console.error("Цуврал уншихад алдаа гарлаа:", error);
-      setSeries([]);
-      setFeatured(null);
     }
+    loadSeries();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -124,20 +95,16 @@ export default function SeriesPage() {
     }
   }, [series, featured]);
   const filtered = useMemo(() => {
-    const term = normalizeSearch(search);
-    return series.filter((item) => {
-      const genreName = genreLabels[safeText(item.genre)] || safeText(item.genre);
-      const searchableText = normalizeSearch([
-        item.title,
-        item.year,
-        item.genre,
-        genreName,
-        item.description,
-        item.status,
-        ...(Array.isArray(item.episodes) ? item.episodes.flatMap((episode) => [episode.title, episode.episodeNumber, episode.seasonNumber]) : []),
-      ].map(safeText).join(" "));
-      const matchesSearch = !term || searchableText.includes(term);
-      const matchesCategory = sameGenre(item.genre, activeCategory);
+    const term = search.trim().toLowerCase();
+  return series.filter((item) => {
+      const matchesSearch =
+        String(item.title ?? "").toLowerCase().includes(term) ||
+        (genreLabels[item.genre] || String(item.genre ?? "")).toLowerCase().includes(term) ||
+        String(item.description ?? "").toLowerCase().includes(term) ||
+        (item.episodes ?? []).some((episode) => String(episode.title ?? "").toLowerCase().includes(term)) ||
+        String(item.year ?? "").includes(term);
+      const matchesCategory =
+        activeCategory === "Бүгд" || item.genre === activeCategory;
       return matchesSearch && matchesCategory;
     });
  }, [search, activeCategory, series]);
