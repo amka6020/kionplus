@@ -15,51 +15,7 @@ type Movie = {
   mongolianSubtitle?: boolean;
 };
 
-const movies: Movie[] = [
-  {
-    title: "Interstellar",
-    year: 2014,
-    genre: "Sci-Fi",
-    poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-    description: "Хүн төрөлхтний ирээдүйн төлөө сансар огторгуйн хязгаарыг давсан гайхалтай аялал.",
-  },
-  {
-    title: "Avatar",
-    year: 2009,
-    genre: "Fantasy",
-    poster: "https://image.tmdb.org/t/p/w500/kyeqWdyUXW608qlYkRqosgbbJyK.jpg",
-    description: "Алс холын ертөнцөд өрнөх адал явдал, байгаль болон итгэлийн тухай түүх.",
-  },
-  {
-    title: "Titanic",
-    year: 1997,
-    genre: "Romance",
-    poster: "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
-    videoId: "e954b389-4ef0-447d-9024-f30e007585a7",
-    description: "Түүхэн аяллын хөлөг дээр учирсан хоёр залуугийн мартагдашгүй хайр.",
-  },
-  {
-    title: "Inception",
-    year: 2010,
-    genre: "Thriller",
-    poster: "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
-    description: "Зүүдний ертөнцөд нэвтэрч, бодит байдал ба төсөөллийн заагийг сорих нь.",
-  },
-  {
-    title: "The Batman",
-    year: 2022,
-    genre: "Action",
-    poster: "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",
-    description: "Готэм хотын харанхуйд үнэнийг эрэлхийлэх масктай баатрын түүх.",
-  },
-  {
-    title: "Frozen",
-    year: 2013,
-    genre: "Animation",
-    poster: "https://image.tmdb.org/t/p/w500/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg",
-    description: "Эгч дүүсийн хайр, зориг болон ид шидийн тухай дулаахан адал явдал.",
-  },
-];
+const movies: Movie[] = [];
 
 const categories = [
   { label: "Бүгд", value: "Бүгд" },
@@ -88,7 +44,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [movieList, setMovieList] = useState<Movie[]>(movies);
-  const [featuredMovie, setFeaturedMovie] = useState<Movie>(movies[0]);
+  const [featuredMovie, setFeaturedMovie] = useState<Movie | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -163,6 +119,7 @@ export default function Home() {
         </label>
       </header>
 
+      {featuredMovie ? (
       <section id="home" className="hero" style={{ "--hero-image": `url(${featuredMovie.poster})` } as React.CSSProperties}>
         <div className="hero-shade" />
         <div className="hero-content">
@@ -188,6 +145,18 @@ export default function Home() {
         </div>
         <div className="hero-bottom"><span>ТАНЫ КИНО ЕРТӨНЦ</span><span>01 / 06</span></div>
       </section>
+      ) : (
+        <section id="home" className="hero hero-empty">
+          <div className="hero-content">
+            <div className="eyebrow"><span className="eyebrow-line" /> KINOPLUS ORIGINAL COLLECTION</div>
+            <p className="hero-kicker">ОНЦЛОХ КИНО</p>
+            <h1>Тавтай морилно уу</h1>
+            <p className="hero-description">Одоогоор кино нэмэгдээгүй байна. Удирдлагын хэсгээс кино нэмнэ үү.</p>
+            <div className="hero-actions"><a className="secondary-button" href="#movies">Киноны сан үзэх <span>↓</span></a></div>
+          </div>
+          <div className="hero-bottom"><span>ТАНЫ КИНО ЕРТӨНЦ</span><span>0 КИНО</span></div>
+        </section>
+      )}
 
       <section id="movies" className="movies-section">
         <div className="section-topline"><span className="gold-label">ТАНЫ СОНИРХОЛД</span><span className="section-rule" /></div>

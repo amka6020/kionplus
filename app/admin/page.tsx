@@ -106,36 +106,45 @@ export default function AdminPage() {
         const response = await fetch("/api/content", { cache: "no-store" });
         if (!response.ok) throw new Error(`API ${response.status}`);
         const cloud = await response.json();
-        let cloudMovies = Array.isArray(cloud.movies) ? cloud.movies : [];
-        let cloudSeries = Array.isArray(cloud.series) ? cloud.series : [];
-
-        // Кино болон цувралыг тус тусад нь шилжүүлнэ. Ингэснээр cloud-д
-        // кино байгаа ч цуврал хоосон үед хуучин цувралын сан алдагдахгүй.
+        const cloudMovies = Array.isArray(cloud.movies) ? cloud.movies : [];
+        const cloudSeries = Array.isArray(cloud.series) ? cloud.series : [];
         const localMoviesRaw = localStorage.getItem(STORAGE_KEY);
         const localSeriesRaw = localStorage.getItem(SERIES_STORAGE_KEY);
-        const localMovies = localMoviesRaw ? JSON.parse(localMoviesRaw) : [];
-        const localSeries = localSeriesRaw ? JSON.parse(localSeriesRaw) : [];
-        let needsMigration = false;
-        if (cloudMovies.length === 0 && Array.isArray(localMovies) && localMovies.length > 0) {
-          cloudMovies = localMovies;
-          needsMigration = true;
-        }
-        if (cloudSeries.length === 0 && Array.isArray(localSeries) && localSeries.length > 0) {
-          cloudSeries = localSeries;
-          needsMigration = true;
-        }
+        const localMoviesParsed: unknown = localMoviesRaw ? JSON.parse(localMoviesRaw) : [];
+        const localSeriesParsed: unknown = localSeriesRaw ? JSON.parse(localSeriesRaw) : [];
+        const localMovies = Array.isArray(localMoviesParsed) ? localMoviesParsed as Movie[] : [];
+        const localSeries = Array.isArray(localSeriesParsed) ? localSeriesParsed as Series[] : [];
+
+        // Merge instead of replacing: Chrome's older localStorage may contain
+        // records missing from the shared database. Keep every unique title/year.
+        const movieKey = (item: Movie) => `${String(item.title ?? "").trim().toLowerCase()}::${String(item.year ?? "").trim()}`;
+        const seriesKey = (item: Series) => `${String(item.title ?? "").trim().toLowerCase()}::${String(item.year ?? "").trim()}`;
+        const mergeByKey = <T,>(localItems: T[], cloudItems: T[], keyOf: (item: T) => string): T[] => {
+          const merged = new Map<string, T>();
+          for (const item of localItems) merged.set(keyOf(item), item);
+          for (const item of cloudItems) {
+            const key = keyOf(item);
+            merged.set(key, merged.has(key) ? { ...merged.get(key), ...item } : item);
+          }
+          return [...merged.values()].filter((item) => keyOf(item).split("::")[0]);
+        };
+        const mergedMovies = mergeByKey(localMovies, cloudMovies, movieKey);
+        const mergedSeries = mergeByKey(localSeries, cloudSeries, seriesKey);
+        const needsMigration = mergedMovies.length !== cloudMovies.length || mergedSeries.length !== cloudSeries.length;
         if (needsMigration) {
           const migrate = await fetch("/api/content", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ movies: cloudMovies, series: cloudSeries }),
+            body: JSON.stringify({ movies: mergedMovies, series: mergedSeries }),
           });
           if (!migrate.ok) throw new Error(`Migration ${migrate.status}`);
         }
+        const cloudMoviesFinal = mergedMovies;
+        const cloudSeriesFinal = mergedSeries;
 
         if (!cancelled) {
-          setMovies(cloudMovies);
-          setSeries(cloudSeries);
+          setMovies(cloudMoviesFinal);
+          setSeries(cloudSeriesFinal);
           setLoaded(true);
         }
       } catch (error) {
