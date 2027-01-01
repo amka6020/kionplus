@@ -23,6 +23,14 @@ type Series = {
   mongolianSubtitle?: boolean;
   episodes?: Episode[];
 };
+const SERIES_STORAGE_KEY = "kinoplus-series";
+
+function safeText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.map(safeText).join(" ");
+  if (typeof value === "object") return "";
+  return String(value);
+}
 const seriesList: Series[] = [];
 
 const categories = [
@@ -59,34 +67,25 @@ export default function SeriesPage() {
   const [featured, setFeatured] = useState<Series | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadSeries() {
-      try {
-        const response = await fetch("/api/content", { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error("Цувралын сан уншихад алдаа гарлаа");
-        }
-
-        const data: { series?: unknown } = await response.json();
-        if (!cancelled && Array.isArray(data.series)) {
-          const cloudSeries = data.series as Series[];
-          setSeries(cloudSeries);
-          setFeatured(cloudSeries[0] ?? null);
-        }
-      } catch (error) {
-        console.error("KINOplus цувралын сан уншихад алдаа гарлаа:", error);
-        if (!cancelled) {
-          setSeries([]);
-          setFeatured(null);
-        }
+    try {
+      const saved = localStorage.getItem(SERIES_STORAGE_KEY);
+      if (!saved) {
+        setSeries([]);
+        setFeatured(null);
+        return;
       }
-    }
 
-    loadSeries();
-    return () => {
-      cancelled = true;
-    };
+      const parsed: unknown = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        const validSeries = parsed as Series[];
+        setSeries(validSeries);
+        setFeatured(validSeries[0] ?? null);
+      }
+    } catch (error) {
+      console.error("Цуврал уншихад алдаа гарлаа:", error);
+      setSeries([]);
+      setFeatured(null);
+    }
   }, []);
 
   useEffect(() => {
@@ -102,10 +101,17 @@ export default function SeriesPage() {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
   return series.filter((item) => {
-      const matchesSearch =
-        item.title.toLowerCase().includes(term) ||
-        (genreLabels[item.genre] || item.genre).toLowerCase().includes(term) ||
-        String(item.year).includes(term);
+      const genreName = genreLabels[safeText(item.genre)] || safeText(item.genre);
+      const searchableText = [
+        item.title,
+        item.year,
+        item.genre,
+        genreName,
+        item.description,
+        item.status,
+        ...(Array.isArray(item.episodes) ? item.episodes.flatMap((episode) => [episode.title, episode.episodeNumber, episode.seasonNumber]) : []),
+      ].map(safeText).join(" ").toLocaleLowerCase();
+      const matchesSearch = !term || searchableText.includes(term);
       const matchesCategory =
         activeCategory === "Бүгд" || item.genre === activeCategory;
       return matchesSearch && matchesCategory;

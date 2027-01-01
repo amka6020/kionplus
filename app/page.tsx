@@ -80,8 +80,16 @@ const genreLabels: Record<string, string> = {
   Animation: "Хүүхэлдэйн кино",
 };
 
+function safeText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.map(safeText).join(" ");
+  if (typeof value === "object") return "";
+  return String(value);
+}
+
 function genreLabel(genre: string) {
-  return genreLabels[genre] || genre;
+  const value = safeText(genre);
+  return genreLabels[value] || value;
 }
 
 export default function Home() {
@@ -91,26 +99,18 @@ export default function Home() {
   const [featuredMovie, setFeaturedMovie] = useState<Movie>(movies[0]);
 
   useEffect(() => {
-    let cancelled = false;
+    try {
+      const savedMovies = localStorage.getItem("kinoplus-movies");
+      if (!savedMovies) return;
 
-    async function loadMovies() {
-      try {
-        const response = await fetch("/api/content", { cache: "no-store" });
-        if (!response.ok) throw new Error("Контент уншихад алдаа гарлаа");
-
-        const data: { movies?: unknown } = await response.json();
-        if (!cancelled && Array.isArray(data.movies) && data.movies.length > 0) {
-          const cloudMovies = data.movies as Movie[];
-          setMovieList(cloudMovies);
-          setFeaturedMovie(cloudMovies[0]);
-        }
-      } catch (error) {
-        console.error("KINOplus киноны сан уншихад алдаа гарлаа:", error);
+      const parsedMovies: unknown = JSON.parse(savedMovies);
+      if (Array.isArray(parsedMovies) && parsedMovies.length > 0) {
+        setMovieList(parsedMovies as Movie[]);
+        setFeaturedMovie(parsedMovies[0] as Movie);
       }
+    } catch (error) {
+      console.error("Киноны мэдээлэл уншихад алдаа гарлаа:", error);
     }
-
-    loadMovies();
-    return () => { cancelled = true; };
   }, []);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [playerSource, setPlayerSource] = useState<"bunny" | "abyss">("bunny");
@@ -123,10 +123,15 @@ export default function Home() {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
    return movieList.filter((movie) => {
-      const matchesSearch =
-        movie.title.toLowerCase().includes(term) ||
-        genreLabel(movie.genre).toLowerCase().includes(term) ||
-        String(movie.year).includes(term);
+      const searchableText = [
+        movie.title,
+        movie.year,
+        movie.genre,
+        genreLabel(movie.genre),
+        movie.description,
+        movie.language,
+      ].map(safeText).join(" ").toLocaleLowerCase();
+      const matchesSearch = !term || searchableText.includes(term);
       const matchesCategory = activeCategory === "Бүгд" || movie.genre === activeCategory;
       return matchesSearch && matchesCategory;
     });
