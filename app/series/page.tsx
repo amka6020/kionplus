@@ -345,6 +345,40 @@ export default function SeriesPage() {
                 <p>{selectedSeries.year} · {genreLabels[selectedSeries.genre] || selectedSeries.genre} · {selectedSeries.seasons} бүлэг</p>
               </div>
             </div>
+            <div className="series-detail-panel">
+              <div className="series-detail-status">
+                <span className="series-detail-label">ЦУВРАЛЫН ТӨЛӨВ</span>
+                <strong className={`series-detail-badge ${/дуус|finished|complete/i.test(selectedSeries.status || "") ? "is-finished" : "is-ongoing"}`}>
+                  <i />
+                  {selectedSeries.status?.trim() || "Төлөв тодорхойгүй"}
+                </strong>
+              </div>
+              <div className="series-detail-stats">
+                <div>
+                  <span>Бүлгийн тоо</span>
+                  <strong>{selectedSeries.seasons || 0}</strong>
+                </div>
+                <div>
+                  <span>Нийт анги</span>
+                  <strong>{selectedSeries.episodes?.length || 0}</strong>
+                </div>
+                <div>
+                  <span>Гарсан он</span>
+                  <strong>{selectedSeries.year || "—"}</strong>
+                </div>
+              </div>
+              <div className="series-detail-languages">
+                <span className="series-detail-label">ХЭЛНИЙ СОНГОЛТ</span>
+                <div className="series-language-list">
+                  <span className={selectedSeries.mongolianAudio ? "available" : "unavailable"}>
+                    <i>{selectedSeries.mongolianAudio ? "✓" : "—"}</i> Монгол дуу оруулалт
+                  </span>
+                  <span className={selectedSeries.mongolianSubtitle ? "available" : "unavailable"}>
+                    <i>{selectedSeries.mongolianSubtitle ? "✓" : "—"}</i> Монгол хадмал
+                  </span>
+                </div>
+              </div>
+            </div>
             <p className="series-modal-description">{selectedSeries.description}</p>
             <div className="series-episodes">
               <h3>Ангиуд</h3>
@@ -500,6 +534,21 @@ export default function SeriesPage() {
         .series-modal-head span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
         .series-modal-head h2 { margin: 8px 0; font-size: 27px; }
         .series-modal-head p, .series-modal-description { color: #aeb3bd; font-size: 13px; line-height: 1.7; }
+        .series-detail-panel { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px 22px; margin: 18px 0 14px; padding: 16px; border: 1px solid rgba(216,185,104,.2); border-radius: 7px; background: linear-gradient(135deg,rgba(216,185,104,.07),rgba(255,255,255,.025)); }
+        .series-detail-label { display: block; margin-bottom: 9px; color: #9ca2ad; font-size: 9px; font-weight: 800; letter-spacing: 1.5px; }
+        .series-detail-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid rgba(216,185,104,.28); border-radius: 4px; color: #f0d991; background: rgba(216,185,104,.09); font-size: 12px; }
+        .series-detail-badge i { width: 7px; height: 7px; border-radius: 50%; background: #d8b968; box-shadow: 0 0 9px rgba(216,185,104,.65); }
+        .series-detail-badge.is-finished { border-color: rgba(105,190,135,.28); color: #a9e4bd; background: rgba(35,130,70,.1); }
+        .series-detail-badge.is-finished i { background: #72c993; box-shadow: 0 0 9px rgba(114,201,147,.6); }
+        .series-detail-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+        .series-detail-stats > div { display: flex; flex-direction: column; gap: 5px; padding: 10px; border-radius: 4px; background: rgba(0,0,0,.18); }
+        .series-detail-stats span { color: #9299a5; font-size: 10px; }
+        .series-detail-stats strong { color: #f1dfad; font-size: 17px; }
+        .series-language-list { display: flex; flex-wrap: wrap; gap: 7px; }
+        .series-language-list span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; font-size: 10px; }
+        .series-language-list i { font-style: normal; font-weight: 900; }
+        .series-language-list .available { color: #b9e4c7; border-color: rgba(105,190,135,.2); background: rgba(35,130,70,.08); }
+        .series-language-list .unavailable { color: #858c98; background: rgba(255,255,255,.025); }
         .series-coming { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
         .series-empty-hero { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 55px 20px; text-align: center; background: radial-gradient(ellipse at center, rgba(216,185,104,.10), transparent 60%), #090d18; }
         .series-empty-hero h1 { margin: 8px 0 0; font-size: clamp(34px, 6vw, 58px); }
@@ -560,6 +609,13 @@ export default function SeriesPage() {
           .series-modal-head h2 { margin: 5px 0; font-size: clamp(17px, 5vw, 21px); line-height: 1.2; overflow-wrap: anywhere; }
           .series-modal-head p { margin: 4px 0 0; font-size: 10px; line-height: 1.4; }
           .series-modal-description { margin: 12px 0; font-size: 11px; line-height: 1.55; }
+          .series-detail-panel { grid-template-columns: 1fr; gap: 12px; margin: 12px 0; padding: 11px; }
+          .series-detail-stats { gap: 6px; }
+          .series-detail-stats > div { padding: 8px; }
+          .series-detail-stats span { font-size: 9px; }
+          .series-detail-stats strong { font-size: 15px; }
+          .series-language-list { gap: 5px; }
+          .series-language-list span { padding: 6px 7px; font-size: 9px; }
           .series-episodes { margin-top: 12px; }
           .series-episodes > h3 { margin-bottom: 8px; font-size: 14px; }
           .series-player-wrap { margin: 4px 0 14px; }
