@@ -549,9 +549,9 @@ export default function SeriesPage() {
         .series-detail-badge.is-finished { border-color: rgba(105,190,135,.28); color: #a9e4bd; background: rgba(35,130,70,.1); }
         .series-detail-badge.is-finished i { background: #72c993; box-shadow: 0 0 9px rgba(114,201,147,.6); }
         .series-detail-stats { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-        .series-detail-stats > div { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        .series-detail-stats > div { display: grid; grid-template-columns: 112px max-content; align-items: baseline; justify-content: start; column-gap: 18px; padding: 0; border: 0; border-radius: 0; background: transparent; }
         .series-detail-stats span { color: #aeb3bd; font-size: 11px; }
-        .series-detail-stats strong { color: #f1dfad; font-size: 13px; text-align: right; }
+        .series-detail-stats strong { color: #f1dfad; font-size: 13px; text-align: left; }
         .series-language-list { display: flex; flex-wrap: wrap; gap: 10px; }
         .series-language-list span { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; font-size: 10px; }
         .series-language-list i { font-style: normal; font-weight: 900; }
@@ -622,7 +622,7 @@ export default function SeriesPage() {
           .series-modal-description { margin: 0; padding-top: 0; font-size: 11px; line-height: 1.55; }
           .series-detail-panel { gap: 8px; margin: 0; padding: 0; }
           .series-detail-stats { gap: 6px; }
-          .series-detail-stats > div { padding: 0; }
+          .series-detail-stats > div { grid-template-columns: 76px max-content; column-gap: 10px; padding: 0; }
           .series-detail-stats span { font-size: 9px; }
           .series-detail-stats strong { font-size: 15px; }
           .series-language-list { gap: 5px; }
