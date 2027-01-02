@@ -101,6 +101,48 @@ export default function AdminPage() {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+  const [membershipRequests, setMembershipRequests] = useState<any[]>([]);
+  const [membershipLoading, setMembershipLoading] = useState(false);
+  const [membershipBusyId, setMembershipBusyId] = useState<string | null>(null);
+
+  async function loadMembershipRequests() {
+    setMembershipLoading(true);
+    try {
+      const response = await fetch("/api/admin/memberships", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Хүсэлт уншиж чадсангүй.");
+      setMembershipRequests(Array.isArray(data.requests) ? data.requests : []);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Төлбөрийн хүсэлт уншихад алдаа гарлаа.");
+    } finally {
+      setMembershipLoading(false);
+    }
+  }
+
+  async function reviewMembership(id: string, decision: "approve" | "reject") {
+    const prompt = decision === "approve" ? "Энэ төлбөрийг зөвшөөрч гишүүнчлэл идэвхжүүлэх үү?" : "Энэ төлбөрийн хүсэлтийг татгалзах уу?";
+    if (!window.confirm(prompt)) return;
+    setMembershipBusyId(id);
+    try {
+      const response = await fetch("/api/admin/memberships", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, decision }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Үйлдэл амжилтгүй боллоо.");
+      setNotice(decision === "approve" ? "Төлбөр баталгаажлаа. Гишүүнчлэл идэвхжлээ." : "Төлбөрийн хүсэлт татгалзагдлаа.");
+      await loadMembershipRequests();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Алдаа гарлаа.");
+    } finally {
+      setMembershipBusyId(null);
+    }
+  }
+
+  useEffect(() => {
+    if (authenticated && activeTab === "memberships") loadMembershipRequests();
+  }, [authenticated, activeTab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -496,6 +538,10 @@ export default function AdminPage() {
           <span>▦</span> Хяналтын самбар
         </button>
 
+        <button className={`side-link ${activeTab === "memberships" ? "active" : ""}`} onClick={() => setActiveTab("memberships")}>
+          <span>₮</span> Гишүүнчлэлийн төлбөр
+        </button>
+
         <button className={`side-link ${activeTab === "library" ? "active" : ""}`} onClick={() => setActiveTab("library")}>
           <span>▤</span> Киноны сан <b>{movies.length}</b>
         </button>
@@ -540,6 +586,7 @@ export default function AdminPage() {
             <span className="top-eyebrow">KINOPLUS / ADMIN</span>
             <h1>
               {activeTab === "overview" ? "Хяналтын самбар"
+                : activeTab === "memberships" ? "Гишүүнчлэлийн төлбөр"
                 : activeTab === "library" ? "Киноны сан"
                 : activeTab === "series" ? "Цувралын сан"
                 : activeTab === "addSeries"
@@ -811,6 +858,49 @@ export default function AdminPage() {
                               <button className="edit-button" onClick={() => editSeries(index)}>Засах</button>
                               <button className="delete-button" onClick={() => deleteSeries(index)}>Устгах</button>
                             </div></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === "memberships" && (
+              <div className="content">
+                <div className="section-head">
+                  <div>
+                    <span className="gold-kicker">ГИШҮҮНЧЛЭЛИЙН УДИРДЛАГА</span>
+                    <h2>Төлбөрийн хүсэлтүүд</h2>
+                    <p>Банкны шилжүүлгийн баримтыг шалгаж, зөвшөөрснөөр эрх идэвхжинэ.</p>
+                  </div>
+                  <button className="gold-button" onClick={loadMembershipRequests} disabled={membershipLoading}>
+                    {membershipLoading ? "Уншиж байна..." : "↻ Шинэчлэх"}
+                  </button>
+                </div>
+                <div className="stats-grid">
+                  <div className="stat-card"><small>ХҮЛЭЭГДЭЖ БУЙ</small><strong>{membershipRequests.filter((x) => x.status === "pending").length}</strong><p>Шалгах шаардлагатай</p></div>
+                  <div className="stat-card"><small>БАТАЛГААЖСАН</small><strong>{membershipRequests.filter((x) => x.status === "approved").length}</strong><p>Зөвшөөрсөн хүсэлт</p></div>
+                  <div className="stat-card"><small>ТАТГАЛЗСАН</small><strong>{membershipRequests.filter((x) => x.status === "rejected").length}</strong><p>Татгалзсан хүсэлт</p></div>
+                  <div className="stat-card"><small>НИЙТ ХҮСЭЛТ</small><strong>{membershipRequests.length}</strong><p>Сүүлийн 300 хүсэлт</p></div>
+                </div>
+                {membershipLoading ? <div className="loading">Төлбөрийн хүсэлтүүдийг уншиж байна...</div> : membershipRequests.length === 0 ? (
+                  <div className="empty-state"><div>₮</div><h3>Одоогоор төлбөрийн хүсэлт алга</h3><p>Хэрэглэгч баримтаа илгээсний дараа энд харагдана.</p></div>
+                ) : (
+                  <div className="table-wrap">
+                    <table style={{ minWidth: 900 }}>
+                      <thead><tr><th>ХЭРЭГЛЭГЧ</th><th>БАГЦ</th><th>ДҮН</th><th>БАРИМТ</th><th>ТӨЛӨВ</th><th>ХҮСЭЛТ ИЛГЭЭСЭН</th><th>ҮЙЛДЭЛ</th></tr></thead>
+                      <tbody>
+                        {membershipRequests.map((item) => (
+                          <tr key={item.id}>
+                            <td><strong>{item.user_name || "Нэргүй"}</strong><br/><small>{item.user_email}</small><br/><small>{item.user_phone}</small></td>
+                            <td>{item.plan_months} сар</td>
+                            <td>{Number(item.amount_mnt).toLocaleString("mn-MN")}₮</td>
+                            <td>{item.receipt_url ? <a href={item.receipt_url} target="_blank" rel="noreferrer" style={{ color: "#e2c77e" }}>Баримт харах ↗</a> : "Олдсонгүй"}</td>
+                            <td><span className={`status ${item.status === "approved" ? "ok" : item.status === "pending" ? "missing" : "missing"}`}>{item.status === "approved" ? "Баталсан" : item.status === "pending" ? "Хүлээгдэж буй" : "Татгалзсан"}</span>{item.expires_at && <small style={{ display: "block", marginTop: 5 }}>Дуусах: {new Date(item.expires_at).toLocaleDateString("mn-MN")}</small>}</td>
+                            <td>{new Date(item.created_at).toLocaleString("mn-MN")}</td>
+                            <td><div className="row-actions">{item.status === "pending" ? <><button className="edit-button" disabled={membershipBusyId === item.id} onClick={() => reviewMembership(item.id, "approve")}>Зөвшөөрөх</button><button className="delete-button" disabled={membershipBusyId === item.id} onClick={() => reviewMembership(item.id, "reject")}>Татгалзах</button></> : "Шийдвэрлэсэн"}</div></td>
                           </tr>
                         ))}
                       </tbody>

@@ -111,10 +111,16 @@ export default function SeriesPage() {
     if (error) setAuthError(error.message); else setUser(null);
   }
 
-  function openEpisode(episode: Episode) {
-    if (!user) {
-      setAuthMode("register"); setAuthError(""); setAuthMessage("Цувралын анги үзэхийн тулд эхлээд бүртгүүлнэ үү."); setAuthOpen(true); return;
+  async function openEpisode(episode: Episode) {
+    if (!user || !supabase) {
+      setAuthMode("register"); setAuthError(""); setAuthMessage("Цуврал үзэхийн тулд эхлээд бүртгүүлнэ үү."); setAuthOpen(true); return;
     }
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) { setAuthOpen(true); return; }
+    const response = await fetch("/api/membership", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const membership = await response.json();
+    if (!response.ok || !membership.active) { window.location.href = "/membership"; return; }
     setSelectedEpisode(episode);
   }
   const [search, setSearch] = useState("");
@@ -134,22 +140,15 @@ export default function SeriesPage() {
     let cancelled = false;
     async function loadSeries() {
       try {
-        const response = await fetch("/api/content", { cache: "no-store" });
+        const { data: sessionData } = supabase ? await supabase.auth.getSession() : { data: { session: null } };
+        const response = await fetch("/api/content", { cache: "no-store", headers: sessionData.session?.access_token ? { Authorization: `Bearer ${sessionData.session.access_token}` } : {} });
         if (!response.ok) throw new Error(`API ${response.status}`);
         const data = await response.json();
         const shared = Array.isArray(data.series) ? data.series as Series[] : [];
         if (!cancelled) { setSeries(shared); setFeatured(shared[0] ?? null); }
         if (shared.length > 0) return;
       } catch (error) { console.error("Төвлөрсөн цувралын сан уншихад алдаа гарлаа:", error); }
-      try {
-        const saved = localStorage.getItem(SERIES_STORAGE_KEY);
-        const parsed: unknown = saved ? JSON.parse(saved) : [];
-        const localSeries = Array.isArray(parsed) ? parsed as Series[] : [];
-        if (!cancelled) { setSeries(localSeries); setFeatured(localSeries[0] ?? null); }
-      } catch (error) {
-        console.error("Local цуврал уншихад алдаа гарлаа:", error);
-        if (!cancelled) { setSeries([]); setFeatured(null); }
-      }
+      if (!cancelled) { setSeries([]); setFeatured(null); }
     }
     loadSeries();
     return () => { cancelled = true; };
@@ -188,6 +187,7 @@ export default function SeriesPage() {
           <a href="/">Нүүр</a>
           <a href="/#movies">Кинонууд</a>
           <a className="active" href="/series">Цувралууд</a>
+          <a href="/membership">Гишүүнчлэл</a>
           <a href="/#about">Бидний тухай</a>
         </nav>
         <label className="series-search">

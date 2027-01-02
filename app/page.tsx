@@ -149,8 +149,8 @@ export default function Home() {
   }
 
   // Нэвтрээгүй хэрэглэгч тоглуулагч руу орох боломжгүй.
-  function openMovie(movie: Movie) {
-    if (!user) {
+  async function openMovie(movie: Movie) {
+    if (!user || !supabase) {
       setSelectedMovie(null);
       setAuthMode("register");
       setAuthMessage("Кино үзэхийн тулд эхлээд бүртгүүлнэ үү.");
@@ -158,6 +158,12 @@ export default function Home() {
       setAuthOpen(true);
       return;
     }
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) { setAuthOpen(true); return; }
+    const response = await fetch("/api/membership", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const membership = await response.json();
+    if (!response.ok || !membership.active) { window.location.href = "/membership"; return; }
     setFeaturedMovie(movie);
     setSelectedMovie(movie);
   }
@@ -166,7 +172,8 @@ export default function Home() {
     let cancelled = false;
     async function loadMovies() {
       try {
-        const response = await fetch("/api/content", { cache: "no-store" });
+        const { data: sessionData } = supabase ? await supabase.auth.getSession() : { data: { session: null } };
+        const response = await fetch("/api/content", { cache: "no-store", headers: sessionData.session?.access_token ? { Authorization: `Bearer ${sessionData.session.access_token}` } : {} });
         if (!response.ok) throw new Error(`API ${response.status}`);
         const data = await response.json();
         const sharedMovies = Array.isArray(data.movies) ? data.movies as Movie[] : [];
@@ -178,14 +185,6 @@ export default function Home() {
       } catch (error) {
         console.error("Төвлөрсөн киноны сан уншихад алдаа гарлаа:", error);
       }
-      try {
-        const saved = localStorage.getItem("kinoplus-movies");
-        const parsed: unknown = saved ? JSON.parse(saved) : null;
-        if (!cancelled && Array.isArray(parsed) && parsed.length > 0) {
-          setMovieList(parsed as Movie[]);
-          setFeaturedMovie(parsed[0] as Movie);
-        }
-      } catch (error) { console.error("Local киноны сан уншихад алдаа гарлаа:", error); }
     }
     loadMovies();
     return () => { cancelled = true; };
@@ -221,6 +220,7 @@ export default function Home() {
           <a className="nav-active" href="#home">Нүүр</a>
           <a href="#movies">Кинонууд</a>
           <a href="/series">Цувралууд</a>
+          <a href="/membership">Гишүүнчлэл</a>
           <a href="#about">Бидний тухай</a>
         </nav>
         <label className="search-wrap">
