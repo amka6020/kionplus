@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createClient, type User } from "@supabase/supabase-js";
 
 type Episode = {
   id: string;
@@ -46,6 +47,76 @@ const genreLabels: Record<string, string> = {
 };
 
 export default function SeriesPage() {
+  const supabase = useMemo(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) return null;
+    return createClient(url, anonKey);
+  }, []);
+  const [user, setUser] = useState<User | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authName, setAuthName] = useState("");
+  const [authPhone, setAuthPhone] = useState("");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authConfirm, setAuthConfirm] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
+  const [authError, setAuthError] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) setUser(data.session?.user ?? null);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
+  }, [supabase]);
+
+  async function submitAuth(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setAuthError(""); setAuthMessage("");
+    if (!supabase) { setAuthError("Системийн тохиргоо дутуу байна. Админтай холбогдоно уу."); return; }
+    if (authMode === "register" && authPassword !== authConfirm) { setAuthError("Нууц үг таарахгүй байна."); return; }
+    if (authPassword.length < 8) { setAuthError("Нууц үг хамгийн багадаа 8 тэмдэгт байна."); return; }
+    setAuthBusy(true);
+    try {
+      if (authMode === "register") {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim().toLowerCase(), password: authPassword,
+          options: { data: { full_name: authName.trim(), phone: authPhone.trim() }, emailRedirectTo: `${window.location.origin}/` },
+        });
+        if (error) throw error;
+        if (data.session) { setUser(data.user); setAuthMessage("Бүртгэл амжилттай. KINOplus-д тавтай морил!"); setTimeout(() => setAuthOpen(false), 900); }
+        else { setAuthMessage("Бүртгэл үүслээ. Имэйлээр ирсэн холбоосоор баталгаажуулаарай."); setAuthMode("login"); }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail.trim().toLowerCase(), password: authPassword });
+        if (error) throw error;
+        setUser(data.user); setAuthMessage("Амжилттай нэвтэрлээ."); setTimeout(() => setAuthOpen(false), 700);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Алдаа гарлаа. Дахин оролдоно уу.";
+      if (/invalid login credentials/i.test(message)) setAuthError("Имэйл эсвэл нууц үг буруу байна.");
+      else if (/user already registered/i.test(message)) setAuthError("Энэ имэйлээр бүртгэл үүссэн байна. Нэвтэрч орно уу.");
+      else setAuthError(message);
+    } finally { setAuthBusy(false); }
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) setAuthError(error.message); else setUser(null);
+  }
+
+  function openEpisode(episode: Episode) {
+    if (!user) {
+      setAuthMode("register"); setAuthError(""); setAuthMessage("Цувралын анги үзэхийн тулд эхлээд бүртгүүлнэ үү."); setAuthOpen(true); return;
+    }
+    setSelectedEpisode(episode);
+  }
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Бүгд");
   const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
@@ -128,6 +199,15 @@ export default function SeriesPage() {
             aria-label="Цуврал хайх"
           />
         </label>
+        <div className="account-area">
+          {user ? (
+            <button className="account-button" onClick={signOut} title="Системээс гарах">
+              <span className="account-avatar">{(user.user_metadata?.full_name || user.email || "K").slice(0, 1).toUpperCase()}</span><span>Гарах</span>
+            </button>
+          ) : (
+            <button className="account-button" onClick={() => { setAuthMode("login"); setAuthMessage(""); setAuthError(""); setAuthOpen(true); }}>Нэвтрэх</button>
+          )}
+        </div>
       </header>
 
       {featured ? (
@@ -224,6 +304,35 @@ export default function SeriesPage() {
         <a href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ДЭЭШ БУЦАХ ↑</a>
       </footer>
 
+      {authOpen && (
+        <div className="auth-overlay" onClick={() => !authBusy && setAuthOpen(false)}>
+          <section className="auth-panel" onClick={(event) => event.stopPropagation()} aria-labelledby="auth-title">
+            <button className="auth-close" type="button" onClick={() => setAuthOpen(false)} aria-label="Хаах">✕</button>
+            <div className="auth-brand">KINO<span>plus</span></div>
+            <p className="auth-kicker">ТАНЫ КИНО ЕРТӨНЦ</p>
+            <h2 id="auth-title">{authMode === "register" ? "Шинээр бүртгүүлэх" : "Тавтай морил"}</h2>
+            <p className="auth-subtitle">{authMode === "register" ? "Цөөн мэдээлэл бөглөөд бүртгэлээ үүсгээрэй." : "Бүртгэлээрээ нэвтэрч үргэлжлүүлээрэй."}</p>
+            <div className="auth-tabs">
+              <button type="button" className={authMode === "login" ? "active" : ""} onClick={() => { setAuthMode("login"); setAuthError(""); setAuthMessage(""); }}>Нэвтрэх</button>
+              <button type="button" className={authMode === "register" ? "active" : ""} onClick={() => { setAuthMode("register"); setAuthError(""); setAuthMessage(""); }}>Бүртгүүлэх</button>
+            </div>
+            <form className="auth-form" onSubmit={submitAuth}>
+              {authMode === "register" && <>
+                <label>Таны нэр<input autoComplete="name" value={authName} onChange={(e) => setAuthName(e.target.value)} placeholder="Нэрээ оруулна уу" required /></label>
+                <label>Утасны дугаар<input type="tel" autoComplete="tel" value={authPhone} onChange={(e) => setAuthPhone(e.target.value)} placeholder="9911 2233" required /></label>
+              </>}
+              <label>Имэйл хаяг<input type="email" autoComplete="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="name@example.com" required /></label>
+              <label>Нууц үг<input type="password" autoComplete={authMode === "register" ? "new-password" : "current-password"} value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder="8-аас дээш тэмдэгт" minLength={8} required /></label>
+              {authMode === "register" && <label>Нууц үгээ давтах<input type="password" autoComplete="new-password" value={authConfirm} onChange={(e) => setAuthConfirm(e.target.value)} placeholder="Нууц үгээ дахин оруулна уу" minLength={8} required /></label>}
+              {authError && <p className="auth-alert error">{authError}</p>}
+              {authMessage && <p className="auth-alert success">{authMessage}</p>}
+              <button className="auth-submit" type="submit" disabled={authBusy}>{authBusy ? "Түр хүлээнэ үү..." : authMode === "register" ? "Бүртгэл үүсгэх" : "Нэвтрэх"}</button>
+            </form>
+            <p className="auth-footnote">Бүртгүүлснээр та KINOplus-ийн хэрэглэгч болно.</p>
+          </section>
+        </div>
+      )}
+
       {selectedSeries && (
         <div className="series-modal" onClick={() => { setSelectedSeries(null); setSelectedEpisode(null); }}>
           <div className="series-modal-box" onClick={(event) => event.stopPropagation()}>
@@ -282,7 +391,7 @@ export default function SeriesPage() {
                             type="button"
                             className={`series-episode ${selectedEpisode?.id === episode.id ? "selected" : ""}`}
                             key={episode.id || `${seasonNumber}-${episode.episodeNumber}-${index}`}
-                            onClick={() => setSelectedEpisode(episode)}
+                            onClick={() => openEpisode(episode)}
                             disabled={!episode.videoId?.trim() && !episode.abyssUrl?.trim()}
                           >
                             <div className="series-episode-number">
@@ -473,6 +582,34 @@ export default function SeriesPage() {
           .series-episode { padding: 5px; }
           .series-episode-copy strong { font-size: 9px; }
         }
+
+        .account-area { flex: 0 0 auto; }
+        .account-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 17px; border: 1px solid rgba(216,185,104,.55); border-radius: 4px; color: #e9d18e; background: rgba(216,185,104,.08); font-size: 12px; font-weight: 800; cursor: pointer; }
+        .account-button:hover { color: #17130a; background: #d8b968; }
+        .account-avatar { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; color: #17130a; background: #d8b968; }
+        .auth-overlay { position: fixed; z-index: 1200; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; background: rgba(0,0,0,.84); backdrop-filter: blur(12px); }
+        .auth-panel { position: relative; width: 100%; max-width: 440px; padding: 34px; border: 1px solid rgba(216,185,104,.38); border-radius: 9px; color: #f7f5ef; background: linear-gradient(145deg,#151c2a,#0d111a); box-shadow: 0 25px 90px rgba(0,0,0,.6); }
+        .auth-close { position: absolute; top: 13px; right: 13px; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; color: #ddd; background: #252b37; cursor: pointer; }
+        .auth-brand { color: #fff; font-size: 27px; font-style: italic; font-weight: 900; letter-spacing: -1px; }
+        .auth-brand span { color: #e6c36c; }
+        .auth-kicker { margin: 5px 0 20px; color: #c5a85e; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
+        .auth-panel h2 { margin: 0; font-size: 27px; }
+        .auth-subtitle { margin: 8px 0 20px; color: #9da4b1; font-size: 12px; line-height: 1.6; }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 20px; padding: 4px; border: 1px solid rgba(255,255,255,.08); border-radius: 5px; background: rgba(0,0,0,.2); }
+        .auth-tabs button { min-height: 38px; border: 0; border-radius: 3px; color: #aeb3bd; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .auth-tabs button.active { color: #17130a; background: #d8b968; }
+        .auth-form { display: grid; gap: 13px; }
+        .auth-form label { display: grid; gap: 7px; color: #c7cbd3; font-size: 11px; font-weight: 700; }
+        .auth-form input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 4px; outline: 0; color: #fff; background: rgba(255,255,255,.055); font-size: 13px; }
+        .auth-form input:focus { border-color: #d8b968; box-shadow: 0 0 0 2px rgba(216,185,104,.1); }
+        .auth-form input::placeholder { color: #747c89; }
+        .auth-submit { min-height: 45px; margin-top: 5px; border: 0; border-radius: 4px; color: #17130a; background: linear-gradient(135deg,#f0d991,#c59b49); font-size: 13px; font-weight: 900; cursor: pointer; }
+        .auth-submit:disabled { opacity: .6; cursor: wait; }
+        .auth-alert { margin: 0; padding: 10px 12px; border-radius: 4px; font-size: 11px; line-height: 1.6; }
+        .auth-alert.error { border: 1px solid rgba(230,95,95,.3); color: #ffb8b8; background: rgba(150,35,35,.12); }
+        .auth-alert.success { border: 1px solid rgba(105,190,135,.3); color: #a9e4bd; background: rgba(35,130,70,.12); }
+        .auth-footnote { margin: 16px 0 0; color: #747c89; font-size: 10px; text-align: center; line-height: 1.5; }
+        @media (max-width: 720px) { .account-area { grid-column: 1 / -1; grid-row: 3; justify-self: end; } .account-button { min-height: 35px; padding: 0 13px; font-size: 11px; } .auth-panel { padding: 28px 20px; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
       `}</style>
     </main>
