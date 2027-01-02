@@ -291,7 +291,6 @@ export default function SeriesPage() {
                   <div>
                     <h3>{item.title}</h3>
                     <p>{item.year} <i>·</i> {genreLabels[item.genre] || item.genre}</p>
-                    <small>{item.seasons} бүлэг</small>
                   </div>
                   <button className="series-more" onClick={() => setSelectedSeries(item)} aria-label={`${item.title} нээх`}>↗</button>
                 </div>
