@@ -533,30 +533,30 @@ export default function SeriesPage() {
         .series-modal { position: fixed; z-index: 1100; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; overscroll-behavior: contain; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); }
         .series-modal-box { position: relative; width: 100%; max-width: 980px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 22px 26px 26px; border: 1px solid rgba(216,185,104,.35); border-radius: 9px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); scrollbar-width: thin; scrollbar-color: rgba(216,185,104,.45) transparent; }
         .series-close { position: sticky; top: 0; z-index: 20; display: grid; place-items: center; float: right; width: 38px; height: 38px; margin: -8px -10px -30px 0; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; color: #fff; background: rgba(37,43,55,.96); box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; font-size: 20px; }
-        .series-modal-overview { display: grid; grid-template-columns: minmax(190px, 28%) minmax(0, 1fr); align-items: start; gap: 28px; }
-        .series-modal-info { min-width: 0; display: flex; flex-direction: column; gap: 18px; padding-top: 4px; }
+        .series-modal-overview { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); align-items: stretch; gap: 30px; }
+        .series-modal-info { min-width: 0; min-height: 390px; display: flex; flex-direction: column; gap: 14px; padding: 3px 4px 0 0; }
         .series-modal-head { display: block; min-width: 0; padding: 0; }
-        .series-modal-head img { display: block; width: 100%; max-height: 500px; aspect-ratio: 2 / 3; object-fit: cover; flex: none; border-radius: 5px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
-        .series-modal-title { padding-top: 4px; }
-        .series-modal-head span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
-        .series-modal-head h2 { margin: 8px 0; font-size: 25px; }
-        .series-modal-head p { color: #aeb3bd; font-size: 11px; line-height: 1.5; }
-        .series-modal-description { color: #d0d4dc; font-size: 14px; line-height: 1.75; margin: 0; max-width: 68ch; }
-        .series-detail-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; margin: 8px 0 0; padding: 2px 0; border: 0; border-radius: 0; background: transparent; }
-         .series-detail-label { display: block; margin-bottom: 5px; color: #aeb3bd; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
-         .series-detail-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid rgba(216,185,104,.28); border-radius: 4px; color: #f0d991; background: rgba(216,185,104,.09); font-size: 11px; }
+        .series-modal-head img { display: block; width: 100%; max-height: 390px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 5px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
+        .series-modal-title { padding-top: 2px; }
+        .series-modal-title span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
+        .series-modal-title h2 { margin: 7px 0 6px; color: #f7f5ef; font-size: clamp(25px, 3vw, 32px); line-height: 1.15; letter-spacing: -.5px; }
+        .series-modal-title p { margin: 0; color: #aeb3bd; font-size: 12px; line-height: 1.5; }
+        .series-modal-description { color: #d0d4dc; font-size: 13px; line-height: 1.7; margin: auto 0 0; max-width: 72ch; padding-top: 8px; }
+        .series-detail-panel { display: flex; flex-direction: column; align-items: stretch; gap: 13px; margin: 4px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        .series-detail-label { display: block; margin-bottom: 6px; color: #aeb3bd; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
+        .series-detail-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid rgba(216,185,104,.28); border-radius: 4px; color: #f0d991; background: rgba(216,185,104,.09); font-size: 11px; }
         .series-detail-badge i { width: 7px; height: 7px; border-radius: 50%; background: #d8b968; box-shadow: 0 0 9px rgba(216,185,104,.65); }
         .series-detail-badge.is-finished { border-color: rgba(105,190,135,.28); color: #a9e4bd; background: rgba(35,130,70,.1); }
         .series-detail-badge.is-finished i { background: #72c993; box-shadow: 0 0 9px rgba(114,201,147,.6); }
-        .series-detail-stats { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+        .series-detail-stats { width: 100%; display: flex; flex-direction: column; gap: 8px; }
         .series-detail-stats > div { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
         .series-detail-stats span { color: #aeb3bd; font-size: 11px; }
-        .series-detail-stats strong { color: #f1dfad; font-size: 13px; }
-        .series-language-list { display: flex; flex-wrap: wrap; gap: 5px; }
+        .series-detail-stats strong { color: #f1dfad; font-size: 13px; text-align: right; }
+        .series-language-list { display: flex; flex-wrap: wrap; gap: 10px; }
         .series-language-list span { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; font-size: 10px; }
         .series-language-list i { font-style: normal; font-weight: 900; }
-        .series-language-list .available { color: #b9e4c7; border-color: rgba(105,190,135,.2); background: rgba(35,130,70,.08); }
-        .series-language-list .unavailable { color: #858c98; background: rgba(255,255,255,.025); }
+        .series-language-list .available { color: #b9e4c7; }
+        .series-language-list .unavailable { color: #858c98; }
         .series-coming { margin-top: 20px; padding: 25px; border: 1px solid rgba(216,185,104,.2); color: #d8b968; text-align: center; background: rgba(216,185,104,.04); font-size: 13px; }
         .series-empty-hero { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 55px 20px; text-align: center; background: radial-gradient(ellipse at center, rgba(216,185,104,.10), transparent 60%), #090d18; }
         .series-empty-hero h1 { margin: 8px 0 0; font-size: clamp(34px, 6vw, 58px); }
@@ -611,22 +611,22 @@ export default function SeriesPage() {
           .series-modal { align-items: flex-start; padding: 0; }
           .series-modal-box { width: 100%; max-width: none; min-height: 100dvh; max-height: 100dvh; padding: 16px 13px 24px; border: 0; border-radius: 0; }
           .series-close { position: sticky; top: 4px; z-index: 30; width: 36px; height: 36px; margin: -4px -2px -32px 0; background: rgba(37,43,55,.98); }
-          .series-modal-overview { grid-template-columns: minmax(125px, 36%) minmax(0, 1fr); gap: 14px; align-items: start; }
-          .series-modal-info { gap: 13px; padding-top: 2px; }
+          .series-modal-overview { grid-template-columns: minmax(112px, 34%) minmax(0, 1fr); gap: 13px; align-items: stretch; }
+          .series-modal-info { min-height: 0; gap: 11px; padding-top: 2px; }
           .series-modal-head { display: block; padding: 4px 0 0; }
           .series-modal-head img { display: block; width: 100%; max-height: 220px; aspect-ratio: 2 / 3; object-fit: cover; }
           .series-modal-title { padding-top: 2px; }
-          .series-modal-head span { font-size: 7px; letter-spacing: 1px; }
-          .series-modal-head h2 { margin: 5px 0; font-size: clamp(15px, 4.5vw, 20px); line-height: 1.2; overflow-wrap: anywhere; }
-          .series-modal-head p { margin: 4px 0 0; font-size: 9px; line-height: 1.35; }
-          .series-modal-description { margin: 0; font-size: 12px; line-height: 1.6; }
-          .series-detail-panel { grid-template-columns: 1fr; gap: 9px; margin: 0; padding: 9px; }
+          .series-modal-title span { font-size: 7px; letter-spacing: 1px; }
+          .series-modal-title h2 { margin: 5px 0; font-size: clamp(15px, 4.5vw, 20px); line-height: 1.2; overflow-wrap: anywhere; }
+          .series-modal-title p { margin: 4px 0 0; font-size: 9px; line-height: 1.35; }
+          .series-modal-description { margin: 0; padding-top: 0; font-size: 11px; line-height: 1.55; }
+          .series-detail-panel { gap: 8px; margin: 0; padding: 0; }
           .series-detail-stats { gap: 6px; }
-          .series-detail-stats > div { padding: 8px; }
+          .series-detail-stats > div { padding: 0; }
           .series-detail-stats span { font-size: 9px; }
           .series-detail-stats strong { font-size: 15px; }
           .series-language-list { gap: 5px; }
-          .series-language-list span { padding: 6px 7px; font-size: 9px; }
+          .series-language-list span { padding: 0; font-size: 9px; }
           .series-episodes { margin-top: 12px; }
           .series-episodes > h3 { margin-bottom: 8px; font-size: 14px; }
           .series-player-wrap { margin: 4px 0 14px; }
