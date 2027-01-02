@@ -340,13 +340,14 @@ export default function SeriesPage() {
             <div className="series-modal-overview">
               <div className="series-modal-head">
                 <img src={selectedSeries.poster} alt={selectedSeries.title} />
+              </div>
+              <div className="series-modal-info">
                 <div className="series-modal-title">
                   <span>KINOPLUS SERIES</span>
                   <h2>{selectedSeries.title}</h2>
                   <p>{selectedSeries.year} · {genreLabels[selectedSeries.genre] || selectedSeries.genre} · {selectedSeries.seasons} бүлэг</p>
                 </div>
-              </div>
-              <div className="series-detail-panel">
+                <div className="series-detail-panel">
               <div className="series-detail-status">
                 <span className="series-detail-label">ЦУВРАЛЫН ТӨЛӨВ</span>
                 <strong className={`series-detail-badge ${/дуус|finished|complete/i.test(selectedSeries.status || "") ? "is-finished" : "is-ongoing"}`}>
@@ -380,8 +381,9 @@ export default function SeriesPage() {
                 </div>
               </div>
             </div>
+                <p className="series-modal-description">{selectedSeries.description}</p>
+              </div>
             </div>
-            <p className="series-modal-description">{selectedSeries.description}</p>
             <div className="series-episodes">
               <h3>Ангиуд</h3>
               {(selectedEpisode?.videoId?.trim() || selectedEpisode?.abyssUrl?.trim()) && (
@@ -529,16 +531,17 @@ export default function SeriesPage() {
         .series-footer p { color: #707580; font-size: 11px; }
         .series-footer > a:last-child { color: #c9ad6a; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-decoration: none; }
         .series-modal { position: fixed; z-index: 1100; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; overscroll-behavior: contain; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); }
-        .series-modal-box { position: relative; width: 100%; max-width: 720px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 22px 26px 26px; border: 1px solid rgba(216,185,104,.35); border-radius: 9px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); scrollbar-width: thin; scrollbar-color: rgba(216,185,104,.45) transparent; }
+        .series-modal-box { position: relative; width: 100%; max-width: 980px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 22px 26px 26px; border: 1px solid rgba(216,185,104,.35); border-radius: 9px; background: #101521; box-shadow: 0 25px 90px rgba(0,0,0,.55); scrollbar-width: thin; scrollbar-color: rgba(216,185,104,.45) transparent; }
         .series-close { position: sticky; top: 0; z-index: 20; display: grid; place-items: center; float: right; width: 38px; height: 38px; margin: -8px -10px -30px 0; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; color: #fff; background: rgba(37,43,55,.96); box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; font-size: 20px; }
-        .series-modal-overview { display: grid; grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); align-items: start; gap: 22px; }
+        .series-modal-overview { display: grid; grid-template-columns: minmax(190px, 28%) minmax(0, 1fr); align-items: start; gap: 28px; }
+        .series-modal-info { min-width: 0; display: flex; flex-direction: column; gap: 18px; padding-top: 4px; }
         .series-modal-head { display: block; min-width: 0; padding: 0; }
-        .series-modal-head img { display: block; width: 100%; max-height: 420px; aspect-ratio: 2 / 3; object-fit: cover; flex: none; border-radius: 5px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
-        .series-modal-title { padding-top: 12px; }
+        .series-modal-head img { display: block; width: 100%; max-height: 500px; aspect-ratio: 2 / 3; object-fit: cover; flex: none; border-radius: 5px; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
+        .series-modal-title { padding-top: 4px; }
         .series-modal-head span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
         .series-modal-head h2 { margin: 8px 0; font-size: 25px; }
         .series-modal-head p { color: #aeb3bd; font-size: 11px; line-height: 1.5; }
-        .series-modal-description { color: #d0d4dc; font-size: 14px; line-height: 1.75; margin: 18px 0 20px; }
+        .series-modal-description { color: #d0d4dc; font-size: 14px; line-height: 1.75; margin: 0; max-width: 68ch; }
         .series-detail-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; margin: 8px 0 0; padding: 2px 0; border: 0; border-radius: 0; background: transparent; }
          .series-detail-label { display: block; margin-bottom: 5px; color: #aeb3bd; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
          .series-detail-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid rgba(216,185,104,.28); border-radius: 4px; color: #f0d991; background: rgba(216,185,104,.09); font-size: 11px; }
@@ -608,14 +611,15 @@ export default function SeriesPage() {
           .series-modal { align-items: flex-start; padding: 0; }
           .series-modal-box { width: 100%; max-width: none; min-height: 100dvh; max-height: 100dvh; padding: 16px 13px 24px; border: 0; border-radius: 0; }
           .series-close { position: sticky; top: 4px; z-index: 30; width: 36px; height: 36px; margin: -4px -2px -32px 0; background: rgba(37,43,55,.98); }
-          .series-modal-overview { grid-template-columns: minmax(125px, 40%) minmax(0, 1fr); gap: 12px; align-items: start; }
+          .series-modal-overview { grid-template-columns: minmax(125px, 36%) minmax(0, 1fr); gap: 14px; align-items: start; }
+          .series-modal-info { gap: 13px; padding-top: 2px; }
           .series-modal-head { display: block; padding: 4px 0 0; }
           .series-modal-head img { display: block; width: 100%; max-height: 220px; aspect-ratio: 2 / 3; object-fit: cover; }
-          .series-modal-title { padding-top: 8px; }
+          .series-modal-title { padding-top: 2px; }
           .series-modal-head span { font-size: 7px; letter-spacing: 1px; }
           .series-modal-head h2 { margin: 5px 0; font-size: clamp(15px, 4.5vw, 20px); line-height: 1.2; overflow-wrap: anywhere; }
           .series-modal-head p { margin: 4px 0 0; font-size: 9px; line-height: 1.35; }
-          .series-modal-description { margin: 13px 0 16px; font-size: 13px; line-height: 1.65; }
+          .series-modal-description { margin: 0; font-size: 12px; line-height: 1.6; }
           .series-detail-panel { grid-template-columns: 1fr; gap: 9px; margin: 0; padding: 9px; }
           .series-detail-stats { gap: 6px; }
           .series-detail-stats > div { padding: 8px; }
