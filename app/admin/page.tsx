@@ -104,6 +104,11 @@ export default function AdminPage() {
   const [membershipRequests, setMembershipRequests] = useState<any[]>([]);
   const [membershipLoading, setMembershipLoading] = useState(false);
   const [membershipBusyId, setMembershipBusyId] = useState<string | null>(null);
+  const [paymentUsers, setPaymentUsers] = useState<any[]>([]);
+  const [paymentCodeLoading, setPaymentCodeLoading] = useState(false);
+  const [paymentCode, setPaymentCode] = useState("");
+  const [paymentMonths, setPaymentMonths] = useState("1");
+  const [paymentActivating, setPaymentActivating] = useState(false);
 
   async function loadMembershipRequests() {
     setMembershipLoading(true);
@@ -140,8 +145,34 @@ export default function AdminPage() {
     }
   }
 
+  async function loadPaymentCodes() {
+    setPaymentCodeLoading(true);
+    try {
+      const response = await fetch("/api/admin/payment-codes", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Кодын жагсаалт уншиж чадсангүй.");
+      setPaymentUsers(Array.isArray(data.users) ? data.users : []);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Кодын жагсаалт уншихад алдаа гарлаа.");
+    } finally { setPaymentCodeLoading(false); }
+  }
+
+  async function activatePaymentCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!paymentCode.trim()) { setNotice("Хэрэглэгчийн төлбөрийн кодыг оруулна уу."); return; }
+    if (!window.confirm(`${paymentCode.toUpperCase()} кодод ${paymentMonths} сарын эрх нээх үү? Банкны гүйлгээг шалгасан эсэхээ баталгаажуулна уу.`)) return;
+    setPaymentActivating(true);
+    try {
+      const response = await fetch("/api/admin/payment-codes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: paymentCode, months: Number(paymentMonths) }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Эрх идэвхжүүлэхэд алдаа гарлаа.");
+      setNotice(data.message || "Гишүүнчлэл идэвхжлээ."); setPaymentCode(""); await loadPaymentCodes();
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Алдаа гарлаа."); }
+    finally { setPaymentActivating(false); }
+  }
+
   useEffect(() => {
-    if (authenticated && activeTab === "memberships") loadMembershipRequests();
+    if (authenticated && activeTab === "memberships") loadPaymentCodes();
   }, [authenticated, activeTab]);
 
   useEffect(() => {
@@ -870,42 +901,25 @@ export default function AdminPage() {
             {activeTab === "memberships" && (
               <div className="content">
                 <div className="section-head">
-                  <div>
-                    <span className="gold-kicker">ГИШҮҮНЧЛЭЛИЙН УДИРДЛАГА</span>
-                    <h2>Төлбөрийн хүсэлтүүд</h2>
-                    <p>Банкны шилжүүлгийн баримтыг шалгаж, зөвшөөрснөөр эрх идэвхжинэ.</p>
-                  </div>
-                  <button className="gold-button" onClick={loadMembershipRequests} disabled={membershipLoading}>
-                    {membershipLoading ? "Уншиж байна..." : "↻ Шинэчлэх"}
-                  </button>
+                  <div><span className="gold-kicker">ГИШҮҮНЧЛЭЛИЙН УДИРДЛАГА</span><h2>Байнгын төлбөрийн код</h2><p>Банкны хуулгаас гүйлгээний утгыг шалгасны дараа тухайн хэрэглэгчийн кодод эрх нээнэ.</p></div>
+                  <button className="gold-button" onClick={loadPaymentCodes} disabled={paymentCodeLoading}>{paymentCodeLoading ? "Уншиж байна..." : "↻ Шинэчлэх"}</button>
                 </div>
-                <div className="stats-grid">
-                  <div className="stat-card"><small>ХҮЛЭЭГДЭЖ БУЙ</small><strong>{membershipRequests.filter((x) => x.status === "pending").length}</strong><p>Шалгах шаардлагатай</p></div>
-                  <div className="stat-card"><small>БАТАЛГААЖСАН</small><strong>{membershipRequests.filter((x) => x.status === "approved").length}</strong><p>Зөвшөөрсөн хүсэлт</p></div>
-                  <div className="stat-card"><small>ТАТГАЛЗСАН</small><strong>{membershipRequests.filter((x) => x.status === "rejected").length}</strong><p>Татгалзсан хүсэлт</p></div>
-                  <div className="stat-card"><small>НИЙТ ХҮСЭЛТ</small><strong>{membershipRequests.length}</strong><p>Сүүлийн 300 хүсэлт</p></div>
+                <div className="panel" style={{ marginBottom: 22 }}>
+                  <h3>Төлбөр баталгаажуулж эрх нээх</h3>
+                  <form onSubmit={activatePaymentCode}>
+                    <div className="two-fields">
+                      <label>Хэрэглэгчийн байнгын код<input value={paymentCode} onChange={(e) => setPaymentCode(e.target.value.toUpperCase())} placeholder="KP-XXXX-XXXX" /></label>
+                      <label>Төлсөн багц<select value={paymentMonths} onChange={(e) => setPaymentMonths(e.target.value)}><option value="1">1 сар — 8,900₮</option><option value="2">2 сар — 15,900₮</option><option value="3">3 сар — 21,900₮</option><option value="6">6 сар — 35,900₮</option></select></label>
+                    </div>
+                    <p className="hint">Банкны хуулга дээрх гүйлгээний утгын код болон төлсөн дүнг заавал тулгаж шалгаарай.</p>
+                    <button className="gold-button" type="submit" disabled={paymentActivating}>{paymentActivating ? "Идэвхжүүлж байна..." : "Төлбөр баталгаажуулж эрх нээх"}</button>
+                  </form>
                 </div>
-                {membershipLoading ? <div className="loading">Төлбөрийн хүсэлтүүдийг уншиж байна...</div> : membershipRequests.length === 0 ? (
-                  <div className="empty-state"><div>₮</div><h3>Одоогоор төлбөрийн хүсэлт алга</h3><p>Хэрэглэгч баримтаа илгээсний дараа энд харагдана.</p></div>
-                ) : (
-                  <div className="table-wrap">
-                    <table style={{ minWidth: 900 }}>
-                      <thead><tr><th>ХЭРЭГЛЭГЧ</th><th>БАГЦ</th><th>ДҮН</th><th>БАРИМТ</th><th>ТӨЛӨВ</th><th>ХҮСЭЛТ ИЛГЭЭСЭН</th><th>ҮЙЛДЭЛ</th></tr></thead>
-                      <tbody>
-                        {membershipRequests.map((item) => (
-                          <tr key={item.id}>
-                            <td><strong>{item.user_name || "Нэргүй"}</strong><br/><small>{item.user_email}</small><br/><small>{item.user_phone}</small></td>
-                            <td>{item.plan_months} сар</td>
-                            <td>{Number(item.amount_mnt).toLocaleString("mn-MN")}₮</td>
-                            <td>{item.receipt_url ? <a href={item.receipt_url} target="_blank" rel="noreferrer" style={{ color: "#e2c77e" }}>Баримт харах ↗</a> : "Олдсонгүй"}</td>
-                            <td><span className={`status ${item.status === "approved" ? "ok" : item.status === "pending" ? "missing" : "missing"}`}>{item.status === "approved" ? "Баталсан" : item.status === "pending" ? "Хүлээгдэж буй" : "Татгалзсан"}</span>{item.expires_at && <small style={{ display: "block", marginTop: 5 }}>Дуусах: {new Date(item.expires_at).toLocaleDateString("mn-MN")}</small>}</td>
-                            <td>{new Date(item.created_at).toLocaleString("mn-MN")}</td>
-                            <td><div className="row-actions">{item.status === "pending" ? <><button className="edit-button" disabled={membershipBusyId === item.id} onClick={() => reviewMembership(item.id, "approve")}>Зөвшөөрөх</button><button className="delete-button" disabled={membershipBusyId === item.id} onClick={() => reviewMembership(item.id, "reject")}>Татгалзах</button></> : "Шийдвэрлэсэн"}</div></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                <div className="section-head"><div><h2>Бүртгэлтэй хэрэглэгчдийн код</h2><p>Нэг хэрэглэгчид нэг байнгын код олгогдоно.</p></div></div>
+                {paymentCodeLoading ? <div className="loading">Хэрэглэгчдийн кодыг уншиж байна...</div> : paymentUsers.length === 0 ? <div className="empty-state"><div>₮</div><h3>Хэрэглэгчийн код олдсонгүй</h3><p>SQL migration ажиллуулсны дараа бүртгэлтэй хэрэглэгч бүр кодтой болно.</p></div> : (
+                  <div className="table-wrap"><table style={{ minWidth: 780 }}><thead><tr><th>ХЭРЭГЛЭГЧ</th><th>БАЙНГЫН КОД</th><th>ЭРХ</th><th>ДУУСАХ ХУГАЦАА</th></tr></thead><tbody>
+                    {paymentUsers.map((item) => <tr key={item.user_id}><td><strong>{item.name || "Нэргүй"}</strong><br/><small>{item.email}</small><br/><small>{item.phone}</small></td><td><strong style={{ color: "#e5ca86", letterSpacing: 1 }}>{item.payment_code}</strong></td><td>{item.membership && new Date(item.membership.expires_at) > new Date() ? `${item.membership.plan_months} сарын эрхтэй` : "Эрхгүй"}</td><td>{item.membership?.expires_at ? new Date(item.membership.expires_at).toLocaleDateString("mn-MN") : "—"}</td></tr>)}
+                  </tbody></table></div>
                 )}
               </div>
             )}
