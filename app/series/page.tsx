@@ -538,19 +538,19 @@ export default function SeriesPage() {
         .series-modal-head span { color: #d8b968; font-size: 9px; font-weight: 800; letter-spacing: 2px; }
         .series-modal-head h2 { margin: 8px 0; font-size: 25px; }
         .series-modal-head p { color: #aeb3bd; font-size: 11px; line-height: 1.5; }
-        .series-modal-description { color: #aeb3bd; font-size: 11px; line-height: 1.55; margin: 12px 0 14px; }
-        .series-detail-panel { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0; padding: 13px; border: 1px solid rgba(216,185,104,.2); border-radius: 7px; background: linear-gradient(135deg,rgba(216,185,104,.07),rgba(255,255,255,.025)); }
-         .series-detail-label { display: block; margin-bottom: 7px; color: #9ca2ad; font-size: 8px; font-weight: 800; letter-spacing: 1.5px; }
+        .series-modal-description { color: #d0d4dc; font-size: 14px; line-height: 1.75; margin: 18px 0 20px; }
+        .series-detail-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; margin: 8px 0 0; padding: 2px 0; border: 0; border-radius: 0; background: transparent; }
+         .series-detail-label { display: block; margin-bottom: 5px; color: #aeb3bd; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; }
          .series-detail-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid rgba(216,185,104,.28); border-radius: 4px; color: #f0d991; background: rgba(216,185,104,.09); font-size: 11px; }
         .series-detail-badge i { width: 7px; height: 7px; border-radius: 50%; background: #d8b968; box-shadow: 0 0 9px rgba(216,185,104,.65); }
         .series-detail-badge.is-finished { border-color: rgba(105,190,135,.28); color: #a9e4bd; background: rgba(35,130,70,.1); }
         .series-detail-badge.is-finished i { background: #72c993; box-shadow: 0 0 9px rgba(114,201,147,.6); }
-        .series-detail-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
-        .series-detail-stats > div { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 4px; background: rgba(0,0,0,.18); }
-        .series-detail-stats span { color: #9299a5; font-size: 9px; }
-        .series-detail-stats strong { color: #f1dfad; font-size: 15px; }
+        .series-detail-stats { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+        .series-detail-stats > div { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        .series-detail-stats span { color: #aeb3bd; font-size: 11px; }
+        .series-detail-stats strong { color: #f1dfad; font-size: 13px; }
         .series-language-list { display: flex; flex-wrap: wrap; gap: 5px; }
-        .series-language-list span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; font-size: 9px; }
+        .series-language-list span { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; border-radius: 0; font-size: 10px; }
         .series-language-list i { font-style: normal; font-weight: 900; }
         .series-language-list .available { color: #b9e4c7; border-color: rgba(105,190,135,.2); background: rgba(35,130,70,.08); }
         .series-language-list .unavailable { color: #858c98; background: rgba(255,255,255,.025); }
@@ -615,7 +615,7 @@ export default function SeriesPage() {
           .series-modal-head span { font-size: 7px; letter-spacing: 1px; }
           .series-modal-head h2 { margin: 5px 0; font-size: clamp(15px, 4.5vw, 20px); line-height: 1.2; overflow-wrap: anywhere; }
           .series-modal-head p { margin: 4px 0 0; font-size: 9px; line-height: 1.35; }
-          .series-modal-description { margin: 10px 0; font-size: 10px; line-height: 1.5; }
+          .series-modal-description { margin: 13px 0 16px; font-size: 13px; line-height: 1.65; }
           .series-detail-panel { grid-template-columns: 1fr; gap: 9px; margin: 0; padding: 9px; }
           .series-detail-stats { gap: 6px; }
           .series-detail-stats > div { padding: 8px; }
