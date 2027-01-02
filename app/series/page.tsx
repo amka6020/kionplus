@@ -516,9 +516,8 @@ export default function SeriesPage() {
         .series-card:hover .series-poster img { transform: scale(1.07); filter: brightness(.72); }
         .series-index { position: absolute; z-index: 2; top: 10px; left: 10px; color: rgba(255,255,255,.85); font-size: 10px; font-weight: 800; text-shadow: 0 2px 6px #000; }
         .series-language-badges { position: absolute; z-index: 2; right: 8px; bottom: 9px; left: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
-        .series-language-badges span { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid rgba(216,185,104,.9); border-radius: 5px; color: #fff; font-size: 8px; line-height: 1.2; font-weight: 800; letter-spacing: .1px; text-shadow: 0 1px 2px rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(0,0,0,.22), inset 0 0 0 1px rgba(255,255,255,.08); }
-        .series-language-badges .audio-badge { background: #27845b; }
-        .series-language-badges .subtitle-badge { background: #5428c9; }
+        .series-language-badges span { display: inline-flex; align-items: center; padding: 5px 9px; border: 1px solid rgba(216,185,104,.9); border-radius: 5px; color: #ead9aa; background: rgba(18,24,43,.94); font-size: 8px; line-height: 1.2; font-weight: 800; letter-spacing: .1px; text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: 0 2px 8px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.06); }
+        .series-language-badges .audio-badge, .series-language-badges .subtitle-badge { background: rgba(18,24,43,.94); color: #ead9aa; }
         .series-play { position: absolute; z-index: 3; top: 50%; left: 50%; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(240,217,155,.8); border-radius: 50%; color: #17130a; background: #e5c675; opacity: 0; transform: translate(-50%, -40%); transition: .25s; }
         .series-card:hover .series-play { opacity: 1; transform: translate(-50%, -50%); }
         .series-card-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 1px 0; }
