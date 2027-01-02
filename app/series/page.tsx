@@ -281,8 +281,8 @@ export default function SeriesPage() {
                     <img src={item.poster} alt={item.title} loading="lazy" />
                     <span className="series-index">{String(index + 1).padStart(2, "0")}</span>
                     <div className="series-language-badges" aria-label="Хэлний сонголт">
-                      {item.mongolianAudio && <span>Монгол дуу</span>}
-                      {item.mongolianSubtitle && <span>Монгол хадмал</span>}
+                      {item.mongolianAudio && <span className="audio-badge">Монгол хэл</span>}
+                      {item.mongolianSubtitle && <span className="subtitle-badge">Хадмал</span>}
                     </div>
                     <span className="series-play">↗</span>
                   </div>
@@ -516,7 +516,9 @@ export default function SeriesPage() {
         .series-card:hover .series-poster img { transform: scale(1.07); filter: brightness(.72); }
         .series-index { position: absolute; z-index: 2; top: 10px; left: 10px; color: rgba(255,255,255,.85); font-size: 10px; font-weight: 800; text-shadow: 0 2px 6px #000; }
         .series-language-badges { position: absolute; z-index: 2; right: 8px; bottom: 9px; left: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
-        .series-language-badges span { padding: 4px 6px; border: 1px solid rgba(120,205,174,.55); border-radius: 3px; color: #c8f2df; background: rgba(7,18,22,.82); font-size: 8px; line-height: 1.2; font-weight: 700; }
+        .series-language-badges span { padding: 4px 7px; border-radius: 3px; font-size: 8px; line-height: 1.2; font-weight: 800; }
+        .series-language-badges .audio-badge { border: 1px solid rgba(230,75,75,.8); color: #fff; background: rgba(190,35,45,.92); }
+        .series-language-badges .subtitle-badge { border: 1px solid rgba(65,155,235,.85); color: #fff; background: rgba(25,105,190,.92); }
         .series-play { position: absolute; z-index: 3; top: 50%; left: 50%; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(240,217,155,.8); border-radius: 50%; color: #17130a; background: #e5c675; opacity: 0; transform: translate(-50%, -40%); transition: .25s; }
         .series-card:hover .series-play { opacity: 1; transform: translate(-50%, -50%); }
         .series-card-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 1px 0; }
