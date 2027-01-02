@@ -148,6 +148,20 @@ export default function Home() {
     }
   }
 
+  // Нэвтрээгүй хэрэглэгч тоглуулагч руу орох боломжгүй.
+  function openMovie(movie: Movie) {
+    if (!user) {
+      setSelectedMovie(null);
+      setAuthMode("register");
+      setAuthMessage("Кино үзэхийн тулд эхлээд бүртгүүлнэ үү.");
+      setAuthError("");
+      setAuthOpen(true);
+      return;
+    }
+    setFeaturedMovie(movie);
+    setSelectedMovie(movie);
+  }
+
   useEffect(() => {
     let cancelled = false;
     async function loadMovies() {
@@ -249,7 +263,7 @@ export default function Home() {
             {featuredMovie.description || "Таны үзэх дуртай шилдэг кинонуудыг KINOplus-аас. Шинэ ертөнц, гайхалтай түүхүүд таныг хүлээж байна."}
           </p>
           <div className="hero-actions">
-            <button className="primary-button" onClick={() => setSelectedMovie(featuredMovie)}>▶ Үзэх</button>
+            <button className="primary-button" onClick={() => openMovie(featuredMovie)}>▶ Үзэх</button>
             <a className="secondary-button" href="#movies">Кино үзэх <span>↓</span></a>
           </div>
         </div>
@@ -300,7 +314,7 @@ export default function Home() {
               <article className="movie-card" key={movie.title}>
                 <button
                   className="poster-button"
-                  onClick={() => { setFeaturedMovie(movie); setSelectedMovie(movie); }}
+                  onClick={() => openMovie(movie)}
                   aria-label={`${movie.title} дэлгэрэнгүй үзэх`}
                 >
                   <div className="poster-wrap">
@@ -320,7 +334,7 @@ export default function Home() {
                 </button>
                 <div className="card-info">
                   <div><h3>{movie.title}</h3><p>{movie.year} <span>·</span> {genreLabel(movie.genre)}</p></div>
-                  <button className="card-more" onClick={() => setSelectedMovie(movie)} aria-label={`${movie.title} нээх`}>↗</button>
+                  <button className="card-more" onClick={() => openMovie(movie)} aria-label={`${movie.title} нээх`}>↗</button>
                 </div>
               </article>
             ))}
